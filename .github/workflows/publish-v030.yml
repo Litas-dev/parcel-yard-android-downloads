@@ -1,0 +1,46 @@
+name: Publish v0.3.0 release assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v030.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify staged release bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL -X POST "https://temp.sh/KJXYy/release_v030.tar.gz" -o /tmp/release_v030.tar.gz
+          echo "2ac472684003e9587364f2b0a10b76dbd92a3303c040d58164ad29156f0163cc  /tmp/release_v030.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/stage
+          tar -xzf /tmp/release_v030.tar.gz -C /tmp/stage
+          ls -la /tmp/stage
+      - name: Create or update GitHub release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view v0.3.0 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create v0.3.0 --repo "${{ github.repository }}" --target main --title "Parcel Yard v0.3.0 - Parcel Yard Radio" --notes-file /tmp/stage/RELEASE_NOTES.md
+          gh release upload v0.3.0 --repo "${{ github.repository }}" --clobber /tmp/stage/ParcelYard-v0.3.0-arm64.apk /tmp/stage/RELEASE_NOTES.md /tmp/stage/SHA256SUMS.txt /tmp/stage/update-manifest.json
+          gh release edit v0.3.0 --repo "${{ github.repository }}" --notes-file /tmp/stage/RELEASE_NOTES.md
+      - name: Update repository main docs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          cp /tmp/stage/README.md README.md
+          cp /tmp/stage/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp /tmp/stage/SHA256SUMS.txt SHA256SUMS.txt
+          cp /tmp/stage/update-manifest.json update-manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md SHA256SUMS.txt update-manifest.json
+          git diff --cached --quiet || git commit -m "Publish Parcel Yard v0.3.0 docs and checksums"
+          git push origin HEAD:main
