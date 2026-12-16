@@ -1,0 +1,9 @@
+{
+  "application_id": "com.parcelyard.game",
+  "version": "0.2.0",
+  "version_code": 2,
+  "minimum_supported_version_code": 1,
+  "apk_filename": "ParcelYard-v0.2.0-arm64.apk",
+  "sha256": "2b532271968b75191a913b7f0b76be8186df9ba7e6e486a17d81adb6fce01a0a",
+  "release_page": "https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.2.0"
+}
