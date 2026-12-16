@@ -21,7 +21,7 @@ jobs:
       - name: Download and verify release bundle
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/bundle.tar.gz "https://temp.sh/dVraG/v040_bundle.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 3 -X POST -o /tmp/bundle.tar.gz "https://temp.sh/dVraG/v040_bundle.tar.gz"
           echo "8bd8117ad38a97194349d746815569e21dd004506611277f30b5a6bf47fd2dbf  /tmp/bundle.tar.gz" | sha256sum -c -
           mkdir -p /tmp/bundle
           tar -xzf /tmp/bundle.tar.gz -C /tmp/bundle
