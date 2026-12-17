@@ -14,35 +14,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Download release assets
+      - name: Download and verify release assets
         run: |
           set -euo pipefail
           mkdir -p assets
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
-          fetch() {
-            local out="$1" url="$2"
-            local code
-            for i in 1 2 3 4 5; do
-              code=$(curl -sS -L -A "$UA" -H 'Referer: https://tmpfiles.org/' --retry 3 --retry-all-errors --retry-delay 4 --max-time 300 -o "$out" -w '%{http_code}' "$url" || true)
-              if [ "$code" = "200" ]; then echo "OK $out"; return 0; fi
-              echo "retry $out HTTP $code"; sleep 6
-            done
-            echo "::error::download failed $out HTTP $code"; return 1
+          python3 - <<'PY'
+          import re, urllib.request, hashlib, time, sys, os
+          pages = {
+              'ParcelYard-v0.5.2-arm64.apk': ('https://tmpfiles.org/wVAkGVj0xsIh/parcelyard-v0.5.2-arm64.apk', None),
+              'update-manifest.json': ('https://tmpfiles.org/wLAtGcjtxOWR/update-manifest.json', '015f4810c344afc05f4ed1546b44e6436be1a4e38d316a7407d3d73bc36562f2'),
+              'SHA256SUMS.txt': ('https://tmpfiles.org/wwAQGojO8NAg/sha256sums.txt', '1b0e306a3262cd0264cf584aadbf9e9ba5aacaeafd1f6270bcaa1cfc83e3fb73'),
+              'RELEASE_NOTES.md': ('https://tmpfiles.org/waACGQjC8Lfv/release_notes.md', '3617dc76136a92ea445bbe160668d573fa8d9de0822606f9eb6c4247c49a3b31'),
+              'README.md': ('https://tmpfiles.org/wQAFGoj0pCU6/readme.md', 'f529c25e5c3db0f9cd7c51b60addca7b57b8715b0f280b0775dc287039510914'),
+              'STORE_METADATA.md': ('https://tmpfiles.org/wUAoGQjwpyLc/store_metadata.md', '5d813f612f26fda43070559433a6c9b5811cef6dfeda59acdc3aced05acc0771'),
+              'ECONOMY_AUDIT.md': ('https://tmpfiles.org/w4AGGrj6pRTm/economy_audit.md', '6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e'),
           }
-          fetch assets/ParcelYard-v0.5.2-arm64.apk "https://tmpfiles.org/dl/1797523407.b82a8f6cc1dc49cf/wVAkGVj0xsIh/parcelyard-v0.5.2-arm64.apk"
-          fetch assets/update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
-          fetch assets/SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
-          fetch assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
-          fetch assets/README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
-          fetch assets/STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
-          fetch assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
-      - name: Verify APK size, SHA-256 and manifest
+          ua = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'}
+          for name, (page, want) in pages.items():
+              out = 'assets/' + name
+              for attempt in range(6):
+                  try:
+                      html = urllib.request.urlopen(urllib.request.Request(page, headers=ua), timeout=60).read().decode('utf-8', 'ignore')
+                      m = re.search(r'https://tmpfiles\.org/dl/[^"\']+', html)
+                      if not m:
+                          print('no link', name); time.sleep(5); continue
+                      data = urllib.request.urlopen(urllib.request.Request(m.group(0), headers=ua), timeout=300).read()
+                      got = hashlib.sha256(data).hexdigest()
+                      if (want is None and len(data) == 72140178 and got == 'aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17') or (want is not None and got == want):
+                          open(out, 'wb').write(data)
+                          print('OK', name, len(data))
+                          break
+                      print('mismatch', name, len(data), got[:12]); time.sleep(5)
+                  except Exception as e:
+                      print('retry', name, e); time.sleep(5)
+              else:
+                  print('::error::download failed', name); sys.exit(1)
+          PY
+      - name: Verify release contents
         run: |
           set -euo pipefail
           test "$(stat -c %s assets/ParcelYard-v0.5.2-arm64.apk)" = "72140178"
           echo "aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17  assets/ParcelYard-v0.5.2-arm64.apk" | sha256sum -c -
           python3 -c "import json; m=json.load(open('assets/update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
-          grep -q "aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17" assets/SHA256SUMS.txt
+          grep -q 'aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17' assets/SHA256SUMS.txt
           grep -q 'Large-map boards' assets/RELEASE_NOTES.md
       - name: Update release title and notes
         env:
@@ -70,17 +84,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download docs
+      - name: Copy docs from published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
-          fetch() { curl -sS -L -A "$UA" -H 'Referer: https://tmpfiles.org/' --retry 5 --retry-all-errors --retry-delay 4 --max-time 120 -f -o "$1" "$2"; }
-          fetch README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
-          fetch RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
-          fetch STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
-          fetch ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
-          fetch SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
-          fetch update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
+          mkdir -p docs_dl
+          gh release download v0.5.2 --repo "$REPO" --dir docs_dl --clobber --pattern README.md --pattern RELEASE_NOTES.md --pattern STORE_METADATA.md --pattern ECONOMY_AUDIT.md --pattern SHA256SUMS.txt --pattern update-manifest.json
+          cp docs_dl/README.md docs_dl/RELEASE_NOTES.md docs_dl/STORE_METADATA.md docs_dl/ECONOMY_AUDIT.md docs_dl/SHA256SUMS.txt docs_dl/update-manifest.json .
           python3 -c "import json; m=json.load(open('update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
           grep -q 'aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17' README.md
       - name: Commit docs
