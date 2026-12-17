@@ -1,0 +1,112 @@
+name: Publish Parcel Yard v0.6.0
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v060-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download staged assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          fetch_tmp() {
+            local page="$1" out="$2" name="$3"
+            local url
+            url=$(curl -sS -L "$page" | grep -oE "https://tmpfiles.org/dl/[^\"' ]+/${name}" | head -n 1)
+            test -n "$url"
+            echo "Downloading $name"
+            curl -fL --retry 5 --retry-delay 3 --max-time 600 -o "$out" "$url"
+          }
+          fetch_tmp "https://tmpfiles.org/wMAbGziApDfS/parcelyard-v060.apk" "assets/ParcelYard-v0.6.0-arm64.apk" "parcelyard-v060.apk"
+          fetch_tmp "https://tmpfiles.org/wYAOGAiqpjgo/readme-v060.md" "assets/README.md" "readme-v060.md"
+          fetch_tmp "https://tmpfiles.org/wKANGeiGpO6E/release-notes-v060.md" "assets/RELEASE_NOTES.md" "release-notes-v060.md"
+          fetch_tmp "https://tmpfiles.org/wEATGNijphZC/store-metadata-v060.md" "assets/STORE_METADATA.md" "store-metadata-v060.md"
+          fetch_tmp "https://tmpfiles.org/wJAFGyikpVnf/update-manifest-v060.json" "assets/update-manifest.json" "update-manifest-v060.json"
+          fetch_tmp "https://tmpfiles.org/w8ANGziFpBVX/sha256sums-v060.txt" "assets/SHA256SUMS.txt" "sha256sums-v060.txt"
+          fetch_tmp "https://tmpfiles.org/wOAVGMiKp5HD/economy-audit-v060.md" "assets/ECONOMY_AUDIT.md" "economy-audit-v060.md"
+      - name: Verify staged assets
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s assets/ParcelYard-v0.6.0-arm64.apk)" = "72155438"
+          cat <<'SUMS' | sha256sum -c -
+          2607435d77ee0aaec002c44a1497df6b4e6c356feb381bd25846f11cda414945  assets/ParcelYard-v0.6.0-arm64.apk
+          2d9830a795eee37502e7e522bcde0a377d8442607781d0c0c3198a82ae5d874a  assets/README.md
+          6e31f19aadef3a25131ccd27d90d23cd932a6aaff1a383f6977447d50bbede1a  assets/RELEASE_NOTES.md
+          f9e9013944f9d905a71704c3587fe999aac4c142d7a4e6d0b5a97c5f79f75b62  assets/STORE_METADATA.md
+          163cf2caf8b0815a76f41159a6836e1e37cbc922baa4eba331962382d7976cee  assets/update-manifest.json
+          2a2d86cdd4563dc15d6dec3c352d2d9c9d3d9912a417216318fc86bc8a4bb3da  assets/SHA256SUMS.txt
+          6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e  assets/ECONOMY_AUDIT.md
+          SUMS
+          echo "6e31f19aadef3a25131ccd27d90d23cd932a6aaff1a383f6977447d50bbede1a  assets/RELEASE_NOTES.md" | sha256sum -c -
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          gh release create v0.6.0 --repo "$REPO" --target main --title "Parcel Yard v0.6.0 - 60-Track Radio and Background Playback" --notes-file assets/RELEASE_NOTES.md --latest || gh release edit v0.6.0 --repo "$REPO" --title "Parcel Yard v0.6.0 - 60-Track Radio and Background Playback" --notes-file assets/RELEASE_NOTES.md || true
+          for f in assets/ParcelYard-v0.6.0-arm64.apk assets/README.md assets/RELEASE_NOTES.md assets/STORE_METADATA.md assets/update-manifest.json assets/SHA256SUMS.txt assets/ECONOMY_AUDIT.md; do
+            name=$(basename "$f")
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              if gh release upload v0.6.0 --repo "$REPO" "$f" --clobber; then ok=1; break; fi
+              sleep 15
+            done
+            echo "$name upload_ok=$ok"
+          done
+          gh release edit v0.6.0 --repo "$REPO" --latest || true
+          verified=0
+          for attempt in 1 2 3 4 5 6; do
+            gh api "repos/$REPO/releases/tags/v0.6.0" > release.json || true
+            if python3 - <<'PY'
+import json
+with open('release.json') as f:
+    d = json.load(f)
+expected = {
+    'ParcelYard-v0.6.0-arm64.apk': (72155438, 'sha256:2607435d77ee0aaec002c44a1497df6b4e6c356feb381bd25846f11cda414945'),
+    'README.md': (6203, 'sha256:2d9830a795eee37502e7e522bcde0a377d8442607781d0c0c3198a82ae5d874a'),
+    'RELEASE_NOTES.md': (9361, 'sha256:6e31f19aadef3a25131ccd27d90d23cd932a6aaff1a383f6977447d50bbede1a'),
+    'STORE_METADATA.md': (5832, 'sha256:f9e9013944f9d905a71704c3587fe999aac4c142d7a4e6d0b5a97c5f79f75b62'),
+    'update-manifest.json': (358, 'sha256:163cf2caf8b0815a76f41159a6836e1e37cbc922baa4eba331962382d7976cee'),
+    'SHA256SUMS.txt': (94, 'sha256:2a2d86cdd4563dc15d6dec3c352d2d9c9d3d9912a417216318fc86bc8a4bb3da'),
+    'ECONOMY_AUDIT.md': (8543, 'sha256:6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e'),
+}
+assets = {a['name']: (a['size'], a.get('digest')) for a in d.get('assets', [])}
+print('assets', assets)
+ok = all(assets.get(k) == v for k, v in expected.items()) and len(assets) == len(expected)
+print('ok', ok, 'latest_check_tag', d.get('tag_name'))
+raise SystemExit(0 if ok else 1)
+PY
+            then
+              verified=1
+              break
+            fi
+            sleep 15
+          done
+          test "$verified" = "1"
+          gh release view v0.6.0 --repo "$REPO" --json tagName,isLatest,name
+      - name: Sync root docs
+        run: |
+          set -euo pipefail
+          cp assets/README.md README.md
+          cp assets/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp assets/STORE_METADATA.md STORE_METADATA.md
+          cp assets/update-manifest.json update-manifest.json
+          cp assets/SHA256SUMS.txt SHA256SUMS.txt
+          cp assets/ECONOMY_AUDIT.md ECONOMY_AUDIT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md
+          git commit -m "Release Parcel Yard v0.6.0 resources" || true
+          git pull --rebase origin main
+          git push
