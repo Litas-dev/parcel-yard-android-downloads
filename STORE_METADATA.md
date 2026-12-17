@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.5.0 draft)
+# Parcel Yard - Store Metadata (v0.5.1 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.5.0 (versionCode 7)
+- **Version:** 0.5.1 (versionCode 8)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.5.0. The developer name shown on a store listing is configured
+> is part of v0.5.1. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -40,8 +40,12 @@ collisions, loops or dead ends.
   energy portals and multi-parcel puzzles.
 - Large-map camera controls for The Rift Terminal: drag to pan, pinch or buttons
   to zoom, Fit Map overview and Reset View, with Godot-native portal, gate,
-  conveyor and particle effects. Startup shows the Bytes2 Ltd splash for about
-  3 seconds and starts installed Parcel Yard Radio music during the splash.
+  conveyor and particle effects. Startup opens with a cinematic animated
+  nighttime parcel terminal: layered artwork, parallax drift, blue/amber local
+  lighting, dust/sparks/ambient particles, animated conveyor chevrons and a
+  glowing loading bar with genuine threaded progress. The official Bytes2 Ltd
+  wordmark and Parcel Yard title are rendered by Godot, and installed Parcel
+  Yard Radio music starts during the opening before the main menu.
 - Optional Daily Depot puzzle with deterministic daily rewards.
 - Earn credits from first clears, star upgrades, chapter bonuses and
   achievements. Unlock 16 cosmetics across conveyor, parcel, board theme and
@@ -85,8 +89,8 @@ A game by Bytes2 Ltd.
   notes.
 - Fonts and engine: Godot 4.8 and its bundled third-party notices remain as
   shipped.
-- Branding: Parcel Yard, Bytes2 Ltd, startup splash, main menu and About
-  attribution, and dynamic version display.
+- Branding: Parcel Yard, Bytes2 Ltd, cinematic startup opening, main menu and
+  About attribution, and dynamic version display.
 
 ## Data safety checklist for a future listing
 
