@@ -1,0 +1,68 @@
+name: Republish v0.5.2 assets (tall Rift board)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/republish-v052-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download release assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fL --retry 5 --retry-delay 3 --max-time 300 -o assets/ParcelYard-v0.5.2-arm64.apk "https://tmpfiles.org/dl/1797523407.b82a8f6cc1dc49cf/wVAkGVj0xsIh/parcelyard-v0.5.2-arm64.apk"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
+      - name: Verify APK size, SHA-256 and manifest
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s assets/ParcelYard-v0.5.2-arm64.apk)" = "72140178"
+          echo "aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17  assets/ParcelYard-v0.5.2-arm64.apk" | sha256sum -c -
+          python3 -c "import json; m=json.load(open('assets/update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
+          grep -q "aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17" assets/SHA256SUMS.txt
+          grep -q 'Large-map boards' assets/RELEASE_NOTES.md
+      - name: Update v0.5.2 release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release edit v0.5.2 --repo "$REPO" --title "Parcel Yard v0.5.2 - Mobile UX & UI Redesign" --notes-file assets/RELEASE_NOTES.md --latest
+          gh release upload v0.5.2 --repo "$REPO" assets/* --clobber
+          gh release view v0.5.2 --repo "$REPO" --json tagName,isLatest,assets,name
+  docs:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download docs
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
+          python3 -c "import json; m=json.load(open('update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
+          grep -q 'aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17' README.md
+      - name: Commit docs
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md ECONOMY_AUDIT.md SHA256SUMS.txt update-manifest.json
+          git commit -m 'Update v0.5.2 docs and checksums for tall Rift map board'
+          git push origin HEAD:main
