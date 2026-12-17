@@ -18,14 +18,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets
-          curl -fL --retry 5 --retry-delay 3 --max-time 300 -o assets/ParcelYard-v0.5.2-arm64.apk "https://tmpfiles.org/dl/w0A8G6juyz8M/parcelyard-v0.5.2-arm64.apk"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/update-manifest.json "https://tmpfiles.org/dl/wxAQGljZyQEb/update-manifest.json"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/SHA256SUMS.txt "https://tmpfiles.org/dl/wgAUGXj3yRpY/sha256sums.txt"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/wGApGbjitmwo/release_notes.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/README.md "https://tmpfiles.org/dl/wSACGGjztFAM/readme.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/STORE_METADATA.md "https://tmpfiles.org/dl/wlA1GjjLtplj/store_metadata.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/w0ANGkj6t260/economy_audit.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 300 -o assets/ParcelYard-v0.5.2-screenshots.zip "https://tmpfiles.org/dl/wSAPGfj7t0cj/parcelyard-v0.5.2-screenshots.zip"
+          curl -fL --retry 5 --retry-delay 3 --max-time 300 -o assets/ParcelYard-v0.5.2-arm64.apk "https://tmpfiles.org/dl/1797522627.f6b579b261f33fef/w0A8G6juyz8M/parcelyard-v0.5.2-arm64.apk"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/update-manifest.json "https://tmpfiles.org/dl/1797522627.d0a41b86c64377c0/wxAQGljZyQEb/update-manifest.json"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/SHA256SUMS.txt "https://tmpfiles.org/dl/1797522627.094c785b473629bf/wgAUGXj3yRpY/sha256sums.txt"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/1797522628.79605f135ce78649/wGApGbjitmwo/release_notes.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/README.md "https://tmpfiles.org/dl/1797522628.aeed54d678d00448/wSACGGjztFAM/readme.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/STORE_METADATA.md "https://tmpfiles.org/dl/1797522628.1b8a478e2e4196c5/wlA1GjjLtplj/store_metadata.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797522628.5c1a6881b61fc06f/w0ANGkj6t260/economy_audit.md"
+          curl -fL --retry 5 --retry-delay 3 --max-time 300 -o assets/ParcelYard-v0.5.2-screenshots.zip "https://tmpfiles.org/dl/1797522628.aea66c40f51b4a99/wSAPGfj7t0cj/parcelyard-v0.5.2-screenshots.zip"
       - name: Verify APK size, SHA-256 and manifest
         run: |
           set -euo pipefail
