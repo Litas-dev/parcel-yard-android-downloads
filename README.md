@@ -15,12 +15,12 @@ conveyor-belt logic puzzle by **Bytes2 Ltd**. No ads, no accounts, no tracking.
 | Field | Value |
 | --- | --- |
 | File | `ParcelYard-v0.5.2-arm64.apk` |
-| Size | 72,140,602 bytes (~68.80 MiB) |
+| Size | 72,140,178 bytes (~68.80 MiB) |
 | Version | `0.5.2` (versionCode 9) |
 | Package | `com.parcelyard.game` |
 | Architecture | ARM64 (`arm64-v8a`) |
 | Android | Android 7.0+ (minSdk 24, targetSdk 36) |
-| SHA-256 | `a3bcab1192212730e6a6ade32fe4780e9aa1154705a937d6ae9109ff9f0aa7e1` |
+| SHA-256 | `aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17` |
 | Signing certificate SHA-256 | `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17` |
 
 The APK is signed with the same original release certificate as v0.5.1 and
@@ -56,7 +56,9 @@ not exercised on a physical Android device for v0.5.2.
   settings icon), new Extras screen, dedicated Daily Depot hub and one central
   Credits & Licences screen.
 - Campaign zone list + level grid, fixed gameplay HUD for small and 40x24 Rift
-  maps, simplified pause and large completion card, rewritten Skins and
+  maps (large-map board fills all free height; tall phones show about 11 rows
+  and panning up/down reveals more), simplified pause and large completion card,
+  rewritten Skins and
   Achievements, Radio, Settings, tutorial/popup, update and download overlays.
 - All 120 levels, 10 zones, Rift camera/portals, stars, credits/economy,
   cosmetics, achievements, Daily Depot/streaks, Radio/music/licences, settings,
@@ -66,7 +68,7 @@ not exercised on a physical Android device for v0.5.2.
 
 ## Verification summary (v0.5.2)
 
-- Python level tool: 120/120; core 3,568; UI 598 (720x1280) + 598 (720x1599);
+- Python level tool: 120/120; core 3,568; UI 601 (720x1280) + 601 (720x1599);
   UX 476; Music 373; Update 194; Startup 216 - all passed.
 - Performance: 13/14 checks pass; wall-clock Rift frame-time measured 27-31 ms
   vs 25 ms on this shared VM (untouched v0.5.1 also measured 25.18 ms here).

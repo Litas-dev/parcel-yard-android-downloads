@@ -39,7 +39,9 @@ are 112-128 logical (56-64 dp); sliders and switches are 96 logical high.
   rotations/move limit/best cards, large Undo/Reset/Hint/Preview controls and a
   large RUN DELIVERY primary action. Large maps keep the 1.25 aspect camera
   viewport, drag/pinch/zoom, FIT MAP and RESET VIEW controls. Full objective
-  text is shown (up to 4 lines) with no HUD/board overlap.
+  text is shown (up to 4 lines) with no HUD/board overlap. Large-map boards
+  fill all space below the fixed HUD, so tall phones show about 11 rows at
+  normal zoom instead of about 7 and panning up/down reveals more of the map.
 - **Pause:** clean card with Resume, Restart, Settings and Main Menu; Restart
   and Main Menu ask for confirmation; Android Back closes confirm first, then
   pause. Settings opens as an overlay while gameplay/pause state stays intact.
@@ -99,8 +101,8 @@ refund or credit change. The only save-manager addition is additive
 | --- | --- |
 | Python level tool (`tools/level_tool.py --check`) | PASSED - 120/120 levels valid, 81,014 search nodes |
 | Core tests (`tests/test_core.gd`) | PASSED - 3,568 checks |
-| UI tests 720x1280 (`tests/ui_test.tscn`) | PASSED - 598 checks |
-| UI tests 720x1599 tall (`-- --tall`) | PASSED - 598 checks |
+| UI tests 720x1280 (`tests/ui_test.tscn`) | PASSED - 601 checks |
+| UI tests 720x1599 tall (`-- --tall`) | PASSED - 601 checks |
 | UX tests (`tests/test_ux.tscn`, new) | PASSED - 476 checks |
 | Music/startup tests (`tests/test_music.tscn`) | PASSED - 373 checks |
 | Update tests (`tests/test_update.gd`) | PASSED - 194 checks |
@@ -152,8 +154,8 @@ main-menu progress overflow at 720x1280, and board width ratio at 720x1280.
 - versionName: `0.5.2`, versionCode: `9` (v0.5.1 was 8)
 - Package: `com.parcelyard.game`, ARM64 (`arm64-v8a`), minSdk 24, targetSdk 36
 - APK: `ParcelYard-v0.5.2-arm64.apk`
-- Size: 72,140,602 bytes (~68.80 MiB)
-- SHA-256: `a3bcab1192212730e6a6ade32fe4780e9aa1154705a937d6ae9109ff9f0aa7e1`
+- Size: 72,140,178 bytes (~68.80 MiB)
+- SHA-256: `aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17`
 - Signing certificate SHA-256:
   `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17`
   (same original release certificate as v0.5.1; APK Signature Scheme v2 valid,
