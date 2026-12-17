@@ -1,0 +1,56 @@
+name: Publish v0.5.1 release assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v051-assets.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download staged release assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fL --retry 3 --max-time 300 -o assets/ParcelYard-v0.5.1-arm64.apk "https://tmpfiles.org/dl/1797518257.6df68833e3806c58/wfAUGytI5ygB/parcelyard-v0.5.1-arm64.apk"
+          curl -fL --retry 3 --max-time 120 -o assets/update-manifest.json "https://tmpfiles.org/dl/1797518258.10980c3790d40b8e/wNAMGctv526Q/update-manifest.json"
+          curl -fL --retry 3 --max-time 120 -o assets/SHA256SUMS.txt "https://tmpfiles.org/dl/1797518258.92d3c42cc39ac4f9/wIAnG1tf50KJ/sha256sums.txt"
+          curl -fL --retry 3 --max-time 120 -o assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/1797518258.c293d2d3e3b14453/wtA0G4t75QcZ/release_notes.md"
+          curl -fL --retry 3 --max-time 120 -o assets/README.md "https://tmpfiles.org/dl/1797518259.02573d86d8972b3c/wiAjGsta5PnY/readme.md"
+          curl -fL --retry 3 --max-time 120 -o assets/STORE_METADATA.md "https://tmpfiles.org/dl/1797518259.d85039f4c8993ef8/wAATGftQ5xU6/store_metadata.md"
+          curl -fL --retry 3 --max-time 120 -o assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797518259.97ee3b66b88ac236/woAgGmto5jHU/economy_audit.md"
+          curl -fL --retry 3 --max-time 300 -o assets/ParcelYard-v0.5.1-startup-media.zip "https://tmpfiles.org/dl/1797518259.bb3989113aa7512e/wJAcG1ti5OTw/parcelyard-v0.5.1-startup-media.zip"
+      - name: Verify APK size and SHA-256
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s assets/ParcelYard-v0.5.1-arm64.apk)" = "72078940"
+          echo "9b3fda80b095309abe3d4e3f734adbb314879c978eda7fb0de67e9cb58316b08  assets/ParcelYard-v0.5.1-arm64.apk" | sha256sum -c -
+          python3 -c "import json; m=json.load(open('assets/update-manifest.json')); assert m['version']=='0.5.1' and m['version_code']==8 and m['sha256']=='9b3fda80b095309abe3d4e3f734adbb314879c978eda7fb0de67e9cb58316b08'"
+      - name: Create or update v0.5.1 release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.5.1 --repo "$REPO" >/dev/null 2>&1; then
+            gh release edit v0.5.1 --repo "$REPO" --title "Parcel Yard v0.5.1 - Cinematic Bytes2 Ltd Opening" --notes-file assets/RELEASE_NOTES.md --latest
+          else
+            gh release create v0.5.1 --repo "$REPO" --target "${{ github.sha }}" --title "Parcel Yard v0.5.1 - Cinematic Bytes2 Ltd Opening" --notes-file assets/RELEASE_NOTES.md --latest
+          fi
+          gh release upload v0.5.1 --repo "$REPO" assets/* --clobber
+          gh release view v0.5.1 --repo "$REPO" --json tagName,isLatest,assets,name
+      - name: Remove temporary publishing workflow
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          SHA=$(gh api "repos/$REPO/contents/.github/workflows/publish-v051-assets.yml?ref=main" --jq .sha 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X DELETE "repos/$REPO/contents/.github/workflows/publish-v051-assets.yml" -f message="Remove temporary v0.5.1 publishing workflow" -f sha="$SHA" -f branch=main || true
+          fi
