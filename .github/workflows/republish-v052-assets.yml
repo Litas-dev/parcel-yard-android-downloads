@@ -44,14 +44,26 @@ jobs:
           python3 -c "import json; m=json.load(open('assets/update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
           grep -q "aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17" assets/SHA256SUMS.txt
           grep -q 'Large-map boards' assets/RELEASE_NOTES.md
-      - name: Update v0.5.2 release assets
+      - name: Update release title and notes
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh release edit v0.5.2 --repo "$REPO" --title "Parcel Yard v0.5.2 - Mobile UX & UI Redesign" --notes-file assets/RELEASE_NOTES.md --latest
-          gh release upload v0.5.2 --repo "$REPO" assets/* --clobber
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for f in assets/*; do
+            echo "Uploading $f"
+            if ! gh release upload v0.5.2 --repo "$REPO" "$f" --clobber; then
+              echo "::error::upload failed for $f"
+              exit 1
+            fi
+          done
           gh release view v0.5.2 --repo "$REPO" --json tagName,isLatest,assets,name
   docs:
     needs: publish
