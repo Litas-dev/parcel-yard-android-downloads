@@ -47,7 +47,6 @@ jobs:
           2a2d86cdd4563dc15d6dec3c352d2d9c9d3d9912a417216318fc86bc8a4bb3da  assets/SHA256SUMS.txt
           6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e  assets/ECONOMY_AUDIT.md
           SUMS
-          echo "6e31f19aadef3a25131ccd27d90d23cd932a6aaff1a383f6977447d50bbede1a  assets/RELEASE_NOTES.md" | sha256sum -c -
       - name: Create release and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,26 +67,7 @@ jobs:
           verified=0
           for attempt in 1 2 3 4 5 6; do
             gh api "repos/$REPO/releases/tags/v0.6.0" > release.json || true
-            if python3 - <<'PY'
-import json
-with open('release.json') as f:
-    d = json.load(f)
-expected = {
-    'ParcelYard-v0.6.0-arm64.apk': (72155438, 'sha256:2607435d77ee0aaec002c44a1497df6b4e6c356feb381bd25846f11cda414945'),
-    'README.md': (6203, 'sha256:2d9830a795eee37502e7e522bcde0a377d8442607781d0c0c3198a82ae5d874a'),
-    'RELEASE_NOTES.md': (9361, 'sha256:6e31f19aadef3a25131ccd27d90d23cd932a6aaff1a383f6977447d50bbede1a'),
-    'STORE_METADATA.md': (5832, 'sha256:f9e9013944f9d905a71704c3587fe999aac4c142d7a4e6d0b5a97c5f79f75b62'),
-    'update-manifest.json': (358, 'sha256:163cf2caf8b0815a76f41159a6836e1e37cbc922baa4eba331962382d7976cee'),
-    'SHA256SUMS.txt': (94, 'sha256:2a2d86cdd4563dc15d6dec3c352d2d9c9d3d9912a417216318fc86bc8a4bb3da'),
-    'ECONOMY_AUDIT.md': (8543, 'sha256:6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e'),
-}
-assets = {a['name']: (a['size'], a.get('digest')) for a in d.get('assets', [])}
-print('assets', assets)
-ok = all(assets.get(k) == v for k, v in expected.items()) and len(assets) == len(expected)
-print('ok', ok, 'latest_check_tag', d.get('tag_name'))
-raise SystemExit(0 if ok else 1)
-PY
-            then
+            if python3 -c "import json,sys; d=json.load(open('release.json')); exp={'ParcelYard-v0.6.0-arm64.apk':(72155438,'sha256:2607435d77ee0aaec002c44a1497df6b4e6c356feb381bd25846f11cda414945'),'README.md':(6203,'sha256:2d9830a795eee37502e7e522bcde0a377d8442607781d0c0c3198a82ae5d874a'),'RELEASE_NOTES.md':(9361,'sha256:6e31f19aadef3a25131ccd27d90d23cd932a6aaff1a383f6977447d50bbede1a'),'STORE_METADATA.md':(5832,'sha256:f9e9013944f9d905a71704c3587fe999aac4c142d7a4e6d0b5a97c5f79f75b62'),'update-manifest.json':(358,'sha256:163cf2caf8b0815a76f41159a6836e1e37cbc922baa4eba331962382d7976cee'),'SHA256SUMS.txt':(94,'sha256:2a2d86cdd4563dc15d6dec3c352d2d9c9d3d9912a417216318fc86bc8a4bb3da'),'ECONOMY_AUDIT.md':(8543,'sha256:6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e')}; a={x['name']:(x['size'],x.get('digest')) for x in d.get('assets',[])}; print(a); sys.exit(0 if len(a)==7 and all(a.get(k)==v for k,v in exp.items()) else 1)"; then
               verified=1
               break
             fi
