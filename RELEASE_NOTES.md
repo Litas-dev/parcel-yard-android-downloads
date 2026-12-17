@@ -1,6 +1,8 @@
-# Parcel Yard v0.5.2 - Release Notes
+# Parcel Yard v0.5.3 - Release Notes
 
-**Status:** signed release (versionCode 9, versionName 0.5.2). All automated
+**Status:** signed release (versionCode 10, versionName 0.5.3). This release
+contains all fixes from the v0.5.2 work: the complete mobile UX/UI redesign,
+the taller large-map board and the large-map delivery lag fix. All automated
 tests pass, including the performance suite (14/14 checks). The redesigned UI
 was visually reviewed in exported web builds at all five phone viewports.
 Android-device-only visual, touch, audio, performance, PackageInstaller and
@@ -101,7 +103,7 @@ preserved. `SaveManager.SAVE_VERSION` remains 7; there is no new save migration,
 refund or credit change. The only save-manager addition is additive
 `daily_streak()`.
 
-## Automated verification (v0.5.2)
+## Automated verification (v0.5.3)
 
 | Suite | Result |
 | --- | --- |
@@ -127,9 +129,9 @@ every redesigned screen at 360x800, 390x844, 412x915, 720x1280 and 720x1599.
 
 New UI screenshots were captured in the exported QA web build at all five
 required viewports (360x800, 390x844, 412x915, 720x1280, 720x1599) for all 15
-screens. Old v0.5.1 screenshots were captured at 390x844 for comparison.
-Screenshots are in `release/screenshots/v052/` (`new/`, `old/`, and
-`compare_1.png` .. `compare_3.png`).
+screens during the v0.5.2 redesign; the v0.5.3 changes are board drawing and
+animation performance only, so those layouts are unchanged. Old v0.5.1
+screenshots were captured at 390x844 for comparison.
 
 Issues found during visual review and fixed before release: update overlay
 content overflow and clipped bottom note, Rewards header overflow, long Rift
@@ -141,8 +143,8 @@ main-menu progress overflow at 720x1280, and board width ratio at 720x1280.
 - **Android device checks - Not verified.** No Android phone, emulator or ADB
   was available. On-device visual quality, touch accuracy, safe areas, audio
   output, frame rate, native splash transition, PackageInstaller permission and
-  install flows, and installing v0.5.2 over v0.5.1 while keeping saves were not
-  run on hardware.
+  install flows, and installing v0.5.3 over v0.5.2 or v0.5.1 while keeping saves
+  were not run on hardware.
 - **Performance frame-time check:** the headless Rift frame average now measures
   7.7 ms against the 25 ms threshold on this shared VM. Real-device frame rate
   during large-map delivery is still **Not verified**; re-check on hardware.
@@ -154,15 +156,15 @@ main-menu progress overflow at 720x1280, and board width ratio at 720x1280.
 
 ## Release metadata
 
-- versionName: `0.5.2`, versionCode: `9` (v0.5.1 was 8)
+- versionName: `0.5.3`, versionCode: `10` (v0.5.2 was 9, v0.5.1 was 8)
 - Package: `com.parcelyard.game`, ARM64 (`arm64-v8a`), minSdk 24, targetSdk 36
-- APK: `ParcelYard-v0.5.2-arm64.apk`
+- APK: `ParcelYard-v0.5.3-arm64.apk`
 - Size: 72,142,962 bytes (~68.80 MiB)
-- SHA-256: `62d37e7ad030bac3ad9fbd8d58bee010d17116f2c4f3e524c4fa22c89d1eb845`
+- SHA-256: `08b448d5ca581fc8e56d98d1ee563e3d42197775eae68837828bf6c1cd63a975`
 - Signing certificate SHA-256:
   `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17`
-  (same original release certificate as v0.5.1; APK Signature Scheme v2 valid,
-  zip integrity clean)
+  (same original release certificate as v0.5.2 and v0.5.1; APK Signature Scheme
+  v2 valid, zip integrity clean)
 - Package identifier, permissions (INTERNET, VIBRATE,
   REQUEST_INSTALL_PACKAGES), release signing key, Radio pack/licensing/
   attribution, campaign levels, gameplay systems and renderer
