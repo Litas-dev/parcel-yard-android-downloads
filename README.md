@@ -15,12 +15,12 @@ conveyor-belt logic puzzle by **Bytes2 Ltd**. No ads, no accounts, no tracking.
 | Field | Value |
 | --- | --- |
 | File | `ParcelYard-v0.5.2-arm64.apk` |
-| Size | 72,140,178 bytes (~68.80 MiB) |
+| Size | 72,142,962 bytes (~68.80 MiB) |
 | Version | `0.5.2` (versionCode 9) |
 | Package | `com.parcelyard.game` |
 | Architecture | ARM64 (`arm64-v8a`) |
 | Android | Android 7.0+ (minSdk 24, targetSdk 36) |
-| SHA-256 | `aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17` |
+| SHA-256 | `62d37e7ad030bac3ad9fbd8d58bee010d17116f2c4f3e524c4fa22c89d1eb845` |
 | Signing certificate SHA-256 | `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17` |
 
 The APK is signed with the same original release certificate as v0.5.1 and
@@ -60,6 +60,10 @@ not exercised on a physical Android device for v0.5.2.
   and panning up/down reveals more), simplified pause and large completion card,
   rewritten Skins and
   Achievements, Radio, Settings, tutorial/popup, update and download overlays.
+- Large-map delivery lag fixed: RUN DELIVERY on levels 109-120 uses one chained
+  tween with linear fast steps, cached board drawing with level of detail, 30 fps
+  idle redraw, fewer Rift backdrop draw calls, a cheaper Rift shader and
+  throttled step sounds.
 - All 120 levels, 10 zones, Rift camera/portals, stars, credits/economy,
   cosmetics, achievements, Daily Depot/streaks, Radio/music/licences, settings,
   haptics, tutorials, Bytes2 Ltd branding, v0.5.1 startup opening/music,
@@ -70,8 +74,8 @@ not exercised on a physical Android device for v0.5.2.
 
 - Python level tool: 120/120; core 3,568; UI 601 (720x1280) + 601 (720x1599);
   UX 476; Music 373; Update 194; Startup 216 - all passed.
-- Performance: 13/14 checks pass; wall-clock Rift frame-time measured 27-31 ms
-  vs 25 ms on this shared VM (untouched v0.5.1 also measured 25.18 ms here).
+- Performance: 14/14 checks pass; headless Rift frame average measured 7.7 ms
+  against the 25 ms threshold on this shared VM.
 - Visual review in exported web builds at 360x800, 390x844, 412x915, 720x1280
   and 720x1599; old/new screenshots are in `screenshots/v052/`.
 - **Not verified on Android hardware:** no device, emulator or ADB was

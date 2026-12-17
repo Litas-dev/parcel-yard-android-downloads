@@ -1,9 +1,8 @@
 # Parcel Yard v0.5.2 - Release Notes
 
-**Status:** signed release (versionCode 9, versionName 0.5.2). Automated tests
-pass except the wall-clock Rift frame-time threshold, which also fails on the
-untouched v0.5.1 source on this shared VM (see Known problems). The redesigned
-UI was visually reviewed in exported web builds at all five phone viewports.
+**Status:** signed release (versionCode 9, versionName 0.5.2). All automated
+tests pass, including the performance suite (14/14 checks). The redesigned UI
+was visually reviewed in exported web builds at all five phone viewports.
 Android-device-only visual, touch, audio, performance, PackageInstaller and
 install-over-save checks are **Not verified** because no Android device,
 emulator or ADB was available.
@@ -37,11 +36,18 @@ are 112-128 logical (56-64 dp); sliders and switches are 96 logical high.
   clear lock state. Back returns levels -> zones -> menu.
 - **Gameplay HUD:** fixed compact 2x HUD with level title, objective, target,
   rotations/move limit/best cards, large Undo/Reset/Hint/Preview controls and a
-  large RUN DELIVERY primary action. Large maps keep the 1.25 aspect camera
-  viewport, drag/pinch/zoom, FIT MAP and RESET VIEW controls. Full objective
-  text is shown (up to 4 lines) with no HUD/board overlap. Large-map boards
-  fill all space below the fixed HUD, so tall phones show about 11 rows at
-  normal zoom instead of about 7 and panning up/down reveals more of the map.
+  large RUN DELIVERY primary action. Large maps keep the camera drag/pinch/zoom,
+  FIT MAP and RESET VIEW controls. Full objective text is shown (up to 4 lines)
+  with no HUD/board overlap. Large-map boards fill all space below the fixed HUD,
+  so tall phones show about 11 rows at normal zoom instead of about 7 and
+  panning up/down reveals more of the map.
+- **Large-map delivery performance:** RUN DELIVERY on Rift maps (levels 109-120)
+  no longer lags. One chained tween runs the whole delivery with linear fast
+  steps (no stop at every cell), idle boards redraw at 30 fps, the board caches
+  arrow geometry, label widths and Rift rim style, zoomed-out views use a
+  level-of-detail tile pass, the Rift backdrop draws far fewer primitives,
+  panning rebuilds styles only on zoom, the Rift shader avoids `pow()`, and
+  rapid step sounds are throttled.
 - **Pause:** clean card with Resume, Restart, Settings and Main Menu; Restart
   and Main Menu ask for confirmation; Android Back closes confirm first, then
   pause. Settings opens as an overlay while gameplay/pause state stays intact.
@@ -107,7 +113,7 @@ refund or credit change. The only save-manager addition is additive
 | Music/startup tests (`tests/test_music.tscn`) | PASSED - 373 checks |
 | Update tests (`tests/test_update.gd`) | PASSED - 194 checks |
 | Startup suite (`tests/test_startup.tscn`) | PASSED - 216 checks |
-| Performance tests (`tests/test_performance.gd`) | 13/14 checks pass; Rift frame avg 27-31 ms vs 25 ms threshold on this VM |
+| Performance tests (`tests/test_performance.gd`) | PASSED - 14 checks; Rift frame avg 7.7 ms vs 25 ms threshold on this VM |
 
 The new UX suite covers new screens, Extras -> Radio/Skins/Achievements/Credits
 navigation, the central credits content (all 30 tracks, URLs, licences, OFL and
@@ -137,12 +143,9 @@ main-menu progress overflow at 720x1280, and board width ratio at 720x1280.
   output, frame rate, native splash transition, PackageInstaller permission and
   install flows, and installing v0.5.2 over v0.5.1 while keeping saves were not
   run on hardware.
-- **Performance frame-time check:** on this shared cloud VM the Rift frame-time
-  check measured 27-31 ms against the 25 ms threshold. The untouched v0.5.1
-  source produced 25.18 ms on the same VM in the same conditions (vs 19.25 ms
-  when the v0.5.1 baseline was recorded earlier), so this is treated as
-  environment timing rather than a regression; BoardView and its effects are
-  unchanged. Re-check on real hardware.
+- **Performance frame-time check:** the headless Rift frame average now measures
+  7.7 ms against the 25 ms threshold on this shared VM. Real-device frame rate
+  during large-map delivery is still **Not verified**; re-check on hardware.
 - **Credits:** all attributions were carried over from the existing playlist
   data and licence files; no missing authors or licences were invented. The
   Godot copyright file is shown in full offline.
@@ -154,8 +157,8 @@ main-menu progress overflow at 720x1280, and board width ratio at 720x1280.
 - versionName: `0.5.2`, versionCode: `9` (v0.5.1 was 8)
 - Package: `com.parcelyard.game`, ARM64 (`arm64-v8a`), minSdk 24, targetSdk 36
 - APK: `ParcelYard-v0.5.2-arm64.apk`
-- Size: 72,140,178 bytes (~68.80 MiB)
-- SHA-256: `aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17`
+- Size: 72,142,962 bytes (~68.80 MiB)
+- SHA-256: `62d37e7ad030bac3ad9fbd8d58bee010d17116f2c4f3e524c4fa22c89d1eb845`
 - Signing certificate SHA-256:
   `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17`
   (same original release certificate as v0.5.1; APK Signature Scheme v2 valid,
