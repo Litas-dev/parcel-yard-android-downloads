@@ -1,0 +1,90 @@
+name: Publish v0.5.2 delivery-fix assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v052-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download staged release assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          fetch_tmp() {
+            local page="$1" out="$2" name="$3"
+            local url
+            url=$(curl -sS -L "$page" | grep -oE "https://tmpfiles.org/dl/[^\"' ]+/${name}" | head -n 1)
+            test -n "$url"
+            echo "Downloading $name"
+            curl -fL --retry 5 --retry-delay 3 --max-time 600 -o "$out" "$url"
+          }
+          fetch_tmp "https://tmpfiles.org/w8AYG5QSG8Ot/parcelyard-v0.5.2-arm64-lagfix.apk" "assets/ParcelYard-v0.5.2-arm64.apk" "parcelyard-v0.5.2-arm64-lagfix.apk"
+          fetch_tmp "https://tmpfiles.org/wjA1GVQXG1Cv/update-manifest-lagfix.json" "assets/update-manifest.json" "update-manifest-lagfix.json"
+          fetch_tmp "https://tmpfiles.org/wcAnGfQzGTsf/sha256sums-lagfix.txt" "assets/SHA256SUMS.txt" "sha256sums-lagfix.txt"
+          fetch_tmp "https://tmpfiles.org/wcAgG5QfGFke/release_notes_lagfix.md" "assets/RELEASE_NOTES.md" "release_notes_lagfix.md"
+          fetch_tmp "https://tmpfiles.org/wwAuGVQRGmmZ/readme_lagfix.md" "assets/README.md" "readme_lagfix.md"
+      - name: Verify APK size, SHA-256 and manifest
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s assets/ParcelYard-v0.5.2-arm64.apk)" = "72142962"
+          echo "62d37e7ad030bac3ad9fbd8d58bee010d17116f2c4f3e524c4fa22c89d1eb845  assets/ParcelYard-v0.5.2-arm64.apk" | sha256sum -c -
+          python3 -c "import json; m=json.load(open('assets/update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='62d37e7ad030bac3ad9fbd8d58bee010d17116f2c4f3e524c4fa22c89d1eb845'"
+          grep -q "62d37e7ad030bac3ad9fbd8d58bee010d17116f2c4f3e524c4fa22c89d1eb845" assets/SHA256SUMS.txt
+          grep -q "72,142,962" assets/README.md
+          grep -q "Large-map delivery performance" assets/RELEASE_NOTES.md
+      - name: Update v0.5.2 release notes and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release edit v0.5.2 --repo "$REPO" --notes-file assets/RELEASE_NOTES.md --latest
+          for f in assets/*; do
+            ok=0
+            for attempt in 1 2 3; do
+              if gh release upload v0.5.2 --repo "$REPO" "$f" --clobber; then ok=1; break; fi
+              sleep 8
+            done
+            echo "$(basename "$f") upload_ok=$ok"
+          done
+          gh release view v0.5.2 --repo "$REPO" --json tagName,isLatest,assets,name
+      - name: Update root docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" repo
+          cp assets/README.md repo/README.md
+          cp assets/RELEASE_NOTES.md repo/RELEASE_NOTES.md
+          cp assets/SHA256SUMS.txt repo/SHA256SUMS.txt
+          cp assets/update-manifest.json repo/update-manifest.json
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md SHA256SUMS.txt update-manifest.json
+          if git diff --cached --quiet; then
+            echo "root docs already current"
+          else
+            git commit -m "Update v0.5.2 docs for large-map delivery fix"
+            git push
+          fi
+      - name: Remove temporary publishing workflow
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHA=$(gh api "repos/$REPO/contents/.github/workflows/publish-v052-assets.yml?ref=main" --jq .sha 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X DELETE "repos/$REPO/contents/.github/workflows/publish-v052-assets.yml" -f message="Remove temporary v0.5.2 publishing workflow" -f sha="$SHA" -f branch=main || true
+          fi
