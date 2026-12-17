@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.5.1 draft)
+# Parcel Yard - Store Metadata (v0.5.2 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.5.1 (versionCode 8)
+- **Version:** 0.5.2 (versionCode 9)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.5.1. The developer name shown on a store listing is configured
+> is part of v0.5.2. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -56,7 +56,7 @@ collisions, loops or dead ends.
   from a separate public music repository, then played offline with large
   mobile controls and independent master, music and effect volume.
 - Simple mobile Settings with volume, feedback, help, updates, about and saved
-  data sections.
+  data sections, plus one central Credits & Licences screen readable offline.
 - No ads, no in-app purchases, no loot boxes, no energy timers, no accounts, no
   analytics and no tracking. Internet access is used only for optional GitHub
   update checks/downloads and the optional music pack download.
@@ -84,11 +84,11 @@ A game by Bytes2 Ltd.
 
 - Application icon and in-game artwork: original Parcel Yard artwork.
 - Music: 30 instrumentals by Purrple Cat (21) and A. Cooper (5) under
-  CC BY 4.0, and HoliznaCC0 (4) under CC0 1.0. Credits and licence information
-  appear in Parcel Yard Radio, the music manifest, the music pack and release
-  notes.
-- Fonts and engine: Godot 4.8 and its bundled third-party notices remain as
-  shipped.
+  CC BY 4.0, and HoliznaCC0 (4) under CC0 1.0. Full attribution, source URLs,
+  licence texts, artwork/sound notes and the complete Godot copyright notice
+  appear in the central Credits & Licences screen and in the release notes.
+- Fonts and engine: Barlow under SIL OFL 1.1; Godot 4.8 MIT and bundled
+  third-party notices shown in full in Credits & Licences.
 - Branding: Parcel Yard, Bytes2 Ltd, cinematic startup opening, main menu and
   About attribution, and dynamic version display.
 

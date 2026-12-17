@@ -3,84 +3,82 @@
 Public download and release-notes repository for **Parcel Yard**, the offline
 conveyor-belt logic puzzle by **Bytes2 Ltd**. No ads, no accounts, no tracking.
 
-- **Latest release:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/latest (v0.5.1)
-- **v0.5.1 release page:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.5.1
-- **Direct APK download (v0.5.1):** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.1/ParcelYard-v0.5.1-arm64.apk
-- **Update manifest:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.1/update-manifest.json
-- **Checksums:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.1/SHA256SUMS.txt
-- **Release notes:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.1/RELEASE_NOTES.md
+- **Latest release:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/latest (v0.5.2)
+- **v0.5.2 release page:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.5.2
+- **Direct APK download (v0.5.2):** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.2/ParcelYard-v0.5.2-arm64.apk
+- **Update manifest:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.2/update-manifest.json
+- **Checksums:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.2/SHA256SUMS.txt
+- **Release notes:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.5.2/RELEASE_NOTES.md
 
-## Current release file details (v0.5.1)
+## Current release file details (v0.5.2)
 
 | Field | Value |
 | --- | --- |
-| File | `ParcelYard-v0.5.1-arm64.apk` |
-| Size | 72,078,940 bytes (~68.73 MiB) |
-| Version | `0.5.1` (versionCode 8) |
+| File | `ParcelYard-v0.5.2-arm64.apk` |
+| Size | 72,140,602 bytes (~68.80 MiB) |
+| Version | `0.5.2` (versionCode 9) |
 | Package | `com.parcelyard.game` |
 | Architecture | ARM64 (`arm64-v8a`) |
 | Android | Android 7.0+ (minSdk 24, targetSdk 36) |
-| SHA-256 | `9b3fda80b095309abe3d4e3f734adbb314879c978eda7fb0de67e9cb58316b08` |
+| SHA-256 | `a3bcab1192212730e6a6ade32fe4780e9aa1154705a937d6ae9109ff9f0aa7e1` |
 | Signing certificate SHA-256 | `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17` |
 
-The APK is signed with the same original release certificate as v0.5.0 and
+The APK is signed with the same original release certificate as v0.5.1 and
 earlier releases, so it installs as an in-place update. Package
-`com.parcelyard.game`, versionName `0.5.1`, versionCode `8`, ARM64-only ABI,
+`com.parcelyard.game`, versionName `0.5.2`, versionCode `9`, ARM64-only ABI,
 minSdk 24 and targetSdk 36 were verified with `aapt2` and `apksigner` (v2
 signature valid, zip integrity clean).
 
 ## Install
 
-1. Download `ParcelYard-v0.5.1-arm64.apk` from the release page.
+1. Download `ParcelYard-v0.5.2-arm64.apk` from the release page.
 2. On Android, allow installation from the browser/file manager when prompted.
-3. Install over an older version to keep saves and Radio preferences.
+3. Install over v0.5.1 to keep saves and Radio preferences.
 
 ```text
-adb install -r ParcelYard-v0.5.1-arm64.apk
+adb install -r ParcelYard-v0.5.2-arm64.apk
 ```
 
-## Built-in updater (v0.5.1)
+## Built-in updater (v0.5.2)
 
-The app checks `update-manifest.json` / GitHub releases. If a newer
-versionCode exists, it downloads the APK, verifies size/SHA-256/package/signature
-and launches Android PackageInstaller. The v0.5.1 manifest points at
-`v0.5.1` with versionCode 8. Update installation was covered by the automated
-suite, but was not exercised on a physical Android device for v0.5.1.
+The app checks `update-manifest.json` / GitHub releases. If a newer versionCode
+exists, it downloads the APK, verifies size/SHA-256/package/signature and
+launches Android PackageInstaller. The v0.5.2 manifest points at `v0.5.2` with
+versionCode 9. Update installation was covered by the automated suite, but was
+not exercised on a physical Android device for v0.5.2.
 
-## What is new in v0.5.1
+## What is new in v0.5.2
 
-- Completely redesigned cinematic nighttime parcel-terminal startup scene with
-  layered artwork, Parallax2D depth drift, local PointLight2D blue/amber
-  lighting, CanvasModulate, three GPUParticles2D systems, CanvasItem shaders for
-  conveyor chevrons, light sweeps and glowing progress edges, and an
-  AnimationPlayer opening timeline.
-- Official Bytes2 Ltd typographic wordmark with 96% -> 100% entrance, soft
-  light sweep and no invented tagline; separate white/amber Parcel Yard title.
-- Genuine ResourceLoader threaded startup preload with real percentage progress,
-  indeterminate fallback, failure handling and menu mounting only when ready.
-- New static native boot splash matching the animated scene's dark-navy palette
-  and wordmark placement (600 ms).
-- Startup Radio music continues to use the existing persistent player and
-  starts during the splash before the menu; all audio settings and pack checks
-  are unchanged.
-- VRAM-compressed startup layers (ETC2/ASTC) for Android with lossless boot
-  splash; all existing campaign, saves, Daily Depot, rewards, achievements,
-  cosmetics, settings, Radio, updater and package identity are preserved.
+- Complete mobile UX and UI redesign across every screen: large readable text
+  (minimum 16 sp), large touch controls (at least 48 dp, main buttons 56-64 dp),
+  simpler wording and clearer hierarchy.
+- New main menu (CONTINUE when progress exists, CAMPAIGN, DAILY DEPOT, EXTRAS,
+  settings icon), new Extras screen, dedicated Daily Depot hub and one central
+  Credits & Licences screen.
+- Campaign zone list + level grid, fixed gameplay HUD for small and 40x24 Rift
+  maps, simplified pause and large completion card, rewritten Skins and
+  Achievements, Radio, Settings, tutorial/popup, update and download overlays.
+- All 120 levels, 10 zones, Rift camera/portals, stars, credits/economy,
+  cosmetics, achievements, Daily Depot/streaks, Radio/music/licences, settings,
+  haptics, tutorials, Bytes2 Ltd branding, v0.5.1 startup opening/music,
+  updater/PackageInstaller and save data (format v7) preserved. No new save
+  migration or refunds.
 
-## Verification summary (v0.5.1)
+## Verification summary (v0.5.2)
 
-- Python level tool: 120/120; in-engine validator: 120/120 (81,014 nodes).
-- Core 3,568; UI 578 (720x1280) + 578 (720x1599); Music 373; Update 194;
-  Startup 216; Performance 14 - all passed.
-- Visual review in exported web build at 360x800, 390x844, 412x915, 720x1280
-  and 720x1599; see `screenshots/v051/` and `v051_startup_opening.mp4`.
+- Python level tool: 120/120; core 3,568; UI 598 (720x1280) + 598 (720x1599);
+  UX 476; Music 373; Update 194; Startup 216 - all passed.
+- Performance: 13/14 checks pass; wall-clock Rift frame-time measured 27-31 ms
+  vs 25 ms on this shared VM (untouched v0.5.1 also measured 25.18 ms here).
+- Visual review in exported web builds at 360x800, 390x844, 412x915, 720x1280
+  and 720x1599; old/new screenshots are in `screenshots/v052/`.
 - **Not verified on Android hardware:** no device, emulator or ADB was
-  available. Device-only visual, performance, audio, touch and install checks
-  are listed in `RELEASE_NOTES.md`.
+  available. Device-only visual, touch, performance, audio, installer and
+  install-over-v0.5.1 checks are listed in `RELEASE_NOTES.md`.
 
 ## Documents
 
-- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) - full v0.5.1 changes, test results and
+- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) - full v0.5.2 changes, test results and
   device-test checklist.
 - [`update-manifest.json`](update-manifest.json) - machine-readable latest
   release metadata for the built-in updater.

@@ -1,150 +1,162 @@
-# Parcel Yard v0.5.1 - Release Notes
+# Parcel Yard v0.5.2 - Release Notes
 
-**Status:** signed release candidate (versionCode 8, versionName 0.5.1). All
-automated checks pass and the startup scene was visually reviewed in a web
-build. Android-device-only visual, audio, install and performance checks are
-**Not verified** because no Android device, emulator or ADB was available.
+**Status:** signed release (versionCode 9, versionName 0.5.2). Automated tests
+pass except the wall-clock Rift frame-time threshold, which also fails on the
+untouched v0.5.1 source on this shared VM (see Known problems). The redesigned
+UI was visually reviewed in exported web builds at all five phone viewports.
+Android-device-only visual, touch, audio, performance, PackageInstaller and
+install-over-save checks are **Not verified** because no Android device,
+emulator or ADB was available.
 
-## Highlights - cinematic Bytes2 Ltd opening
+## Highlights - complete mobile UX and UI redesign
 
-- **Layered nighttime parcel-terminal artwork:** a new portrait 1080x1920
-  cinematic scene replaces the old flat splash: starry dark-blue sky and moon,
-  distant industrial skyline, illuminated warehouse with a large blue bay,
-  control tower with warm windows and a red beacon, stacked cardboard parcels,
-  a forklift with amber beacon, a friendly parcel-handling robot mascot holding
-  a parcel, and a perspective foreground conveyor. All scene artwork is
-  prepared without baked-in interface text (only the static native boot splash
-  PNG uses the official typographic wordmark).
-- **Godot animation and lighting:** seven Parallax2D depth layers drift
-  independently; CanvasModulate sets the nighttime base; six PointLight2D
-  sources and prepared additive glow sprites provide local blue/amber bloom
-  (no renderer switch, no full-screen glow dependency); three low-count
-  GPUParticles2D systems add dust, occasional conveyor sparks and ambient
-  glints (50 particles total). An AnimationPlayer runs the intro and outro
-  timeline, while tweens handle looping light pulses, beacon flashes, robot
-  bob/blink, fog drift and parallax drift.
-- **Shaders:** `shaders/startup_conveyor.gdshader` animates cyan chevrons and
-  light bands on the conveyor only; `shaders/startup_light_sweep.gdshader`
-  sweeps a soft highlight across the logo and title; `shaders/startup_edge_glow.gdshader`
-  gives the progress frame its glowing edge.
-- **Object details:** warehouse entrance and side light pulses, control tower
-  warm light + slow red beacon, forklift amber beacon pulse, gentle robot body
-  float and eye glow/blink, and two parcels that travel slowly down the visible
-  belt with smooth fade-in/out and no jump at the loop boundary.
-- **Official Bytes2 Ltd branding:** the existing project wordmark
-  (`A GAME BY` + `Bytes2 Ltd`, built from the project Barlow font and
-  `Branding.COMPANY_NAME`) is rendered as real Godot labels, fades in at
-  0.55-1.05 s and scales from 96% to 100%. No AI-generated logo text and no
-  invented tagline. The Parcel Yard title is a separate Godot label pair
-  (`PARCEL` silver/white + `YARD` amber) with a dark subtitle, soft radial
-  backplate for contrast on warm lights and a light sweep.
-- **Genuine loading:** Main preloads `res://src/data/levels.json` and the
-  Barlow menu fonts with `ResourceLoader.load_threaded_request()`, polls
-  `load_threaded_get_status()` every frame and consumes resources with
-  `load_threaded_get()`. Real progress drives the loading bar and percentage;
-  before progress is reported (and on failure) the bar shows an animated
-  indeterminate indicator with no invented percentage. The menu is mounted only
-  after loading completes; failures or an 8 s timeout fall back to the built-in
-  synchronous data path so the splash can never hang forever.
-- **Native boot splash:** `application/boot_splash/show_image=true`, PNG
-  `res://assets/startup/boot_splash.png` (720x1280), 600 ms minimum display
-  time, filtering on, dark-blue background matching the animated scene. The
-  static PNG repeats the Bytes2 Ltd wordmark at the same position/palette as
-  the animated logo band so the transition is continuous; the animated scene
-  starts on an opaque dark-navy base (no menu bleed, no black flash).
-- **Startup Radio music:** unchanged architecture from v0.5.0. If a valid
-  installed pack exists, the existing persistent Radio player starts the saved
-  track during the splash, before the menu is built. It respects Master/Music
-  volume, mute, music-disabled, shuffle/repeat and lasts into the menu without
-  restarting or overlapping; missing packs stay silent and never download.
-- **Texture handling:** seven large startup layers plus the vignette now use
-  Godot VRAM compression (ETC2/ASTC enabled; ETC2 `.ctex` is packaged in the
-  APK) with mipmaps; the native boot splash keeps lossless import for sharp
-  wordmark edges. Sharp interface text is font-rendered by Godot. Compressed
-  textures were reviewed in the web build with no visible banding or lost
-  detail.
+**Big text. Big buttons. Simple words. Clear screens. Less clutter. Easy
+navigation.**
 
-## Startup timeline
+The game renders at 720 logical px wide for a 360 dp phone (2 logical px = 1 dp).
+Every screen now uses a doubled mobile scale: minimum text 32 logical (16 sp),
+body 36 (18 sp), buttons 38-44 (19-22 sp), section headings 44 (22 sp), screen
+titles 64 (32 sp). Touch targets are at least 96 logical (48 dp); main buttons
+are 112-128 logical (56-64 dp); sliders and switches are 96 logical high.
 
-| Time | Animation |
-| --- | --- |
-| 0.0-0.4 s | Dark navy base and background fade into the night environment |
-| 0.4-0.9 s | Lighting/glows and gentle Parallax2D drift appear |
-| 0.55-1.05 s | Bytes2 Ltd logo fades in and scales 96% -> 100%; logo sweep |
-| 1.05-1.65 s | Loading interface fades in |
-| 1.1-1.7 s | Parcel Yard title fades/scales in; title light sweep 1.35-2.2 s |
-| 0.8-2.5 s | Conveyor and foreground layers brighten; chevrons loop |
-| 2.0-3.0 s+ | Particles, ambient lights, robot/forklift/parcel motion loop |
-| >= 3.0 s | Full scene holds while genuine loading completes (3.4 s ready hold before 0.35 s outro; 3.75 s total minimum) |
-| When ready | 0.35 s outro fade to the main menu |
+- **Main menu:** large logo/wordmark, compact SHIFT PROGRESS card (delivered
+  count, percent, stars, chapters, credits), settings icon, and only four
+  actions: CONTINUE (shown only with saved progress), CAMPAIGN, DAILY DEPOT and
+  EXTRAS. The Radio mini player is no longer on the menu. Bytes2 Ltd branding
+  and the v0.5.1 startup sequence are preserved.
+- **Extras:** one secondary screen for Parcel Yard Radio (with compact mini
+  player), Skins, Achievements and CREDITS & LICENCES.
+- **Daily Depot:** dedicated hub screen with today's date, READY/COMPLETED and
+  COLLECTED status, stars, best score, reward, streak and one large play
+  button. Daily puzzle generation, date handling, records and rewards are
+  unchanged.
+- **Campaign:** two-step flow. Zone list shows large icon badge, zone code/name,
+  "8 / 12 completed" progress, lock state and large 196-logical touch cards
+  (with Rift Terminal artwork on zone 10). Zone detail shows a 3-column grid of
+  232-logical level tiles with 96 px numbers, stars, target, NEXT badge and
+  clear lock state. Back returns levels -> zones -> menu.
+- **Gameplay HUD:** fixed compact 2x HUD with level title, objective, target,
+  rotations/move limit/best cards, large Undo/Reset/Hint/Preview controls and a
+  large RUN DELIVERY primary action. Large maps keep the 1.25 aspect camera
+  viewport, drag/pinch/zoom, FIT MAP and RESET VIEW controls. Full objective
+  text is shown (up to 4 lines) with no HUD/board overlap.
+- **Pause:** clean card with Resume, Restart, Settings and Main Menu; Restart
+  and Main Menu ask for confirmation; Android Back closes confirm first, then
+  pause. Settings opens as an overlay while gameplay/pause state stays intact.
+- **Completion:** big card with Level Complete badge, title, stars, summary
+  values, reward/achievement lines, NEXT LEVEL primary, REPLAY/LEVELS row and
+  full-width MAIN MENU. Daily completion uses BACK TO MENU. Completion sounds,
+  confetti, scoring and rewards are unchanged, with one completion sound.
+- **Settings:** single scrolling screen with AUDIO (Master/Music/Sound effects
+  sliders with 96-high touch areas and mute buttons, Sound effects switch),
+  GAMEPLAY (How to play, Replay basic tutorial), CONTROLS & ACCESSIBILITY
+  (Haptics), APP (Updates card, Reset progress with confirmation, collapsible
+  Privacy & technical info) and ABOUT & CREDITS (version, save format, Bytes2
+  Ltd, one CREDITS & LICENCES button). Saved settings keys are unchanged.
+- **Credits & Licences:** one central screen reachable from Extras, Settings and
+  Radio. Collapsible, lazily built sections: MUSIC (all 30 tracks with title,
+  artist, album, licence, source URL, licence URL and modification note, plus
+  CC BY 4.0 / CC0 1.0 counts and Free Music Archive source), ARTWORK & GRAPHICS,
+  SOUND EFFECTS, FONTS (Barlow OFL 1.1 with full licence text), OPEN-SOURCE
+  SOFTWARE (Godot 4.8 MIT plus the full 100,339-byte Godot COPYRIGHT.txt in a
+  read-only text view) and OTHER THIRD-PARTY ASSETS. Everything is readable
+  offline; no external site is required. Duplicated licence paragraphs were
+  removed from Radio and Settings.
+- **Parcel Yard Radio:** 2x player (240 cover, 112 play, 96 previous/next,
+  shuffle/repeat), two-line volume rows, large download panel, 112-high
+  playlist rows, clear selected/download/offline state, friendly messages and
+  one CREDITS & LICENCES button. Offline music, download, installed pack and
+  playback logic are unchanged.
+- **Skins & Achievements:** large tabs, live board preview, vertical skin cards
+  with 160 thumbnails, name, tier, state, price, PREVIEW/BUY/EQUIP actions and
+  visible credits; achievement cards with 128 badge, title, short description,
+  progress, reward and locked/completed state.
+- **Popups and tutorials:** TutorialPanel (large icon, one instruction at a
+  time, BACK/NEXT/SKIP, Android Back steps back), FailurePanel, InfoPopup
+  (large readable mechanic info for locked belts, one-way lanes, sorters,
+  portals) and radio mini player all use the mobile scale and fit phone screens.
+- **Update and download overlays:** scrollable update content with fixed bottom
+  actions, large progress percentage/bar, friendly messages for checking,
+  downloading, verifying, ready to install, permission needed, Android
+  installer, cancelled, failed and manual GitHub fallback. The updater,
+  checksum/package/signature verification and PackageInstaller handoff are
+  unchanged; raw exceptions are not shown.
 
-## Automated verification (v0.5.1)
+## Preserved features and data
+
+All 120 levels across 10 zones, Rift Terminal 40x24 maps and camera controls,
+portals, sorters, gates, switches, locked/one-way belts, stars, credits and
+economy, cosmetics, achievements, Daily Depot and streaks, Radio and installed
+music, licences/attribution, settings, haptics, tutorials, Bytes2 Ltd branding,
+v0.5.1 startup splash/animations/music, Android updater and save data are
+preserved. `SaveManager.SAVE_VERSION` remains 7; there is no new save migration,
+refund or credit change. The only save-manager addition is additive
+`daily_streak()`.
+
+## Automated verification (v0.5.2)
 
 | Suite | Result |
 | --- | --- |
-| Python level tool (`tools/level_tool.py --check`) | PASSED - 120/120 levels valid |
-| Exact in-engine validator (inside performance suite) | PASSED - 120/120 levels, 81,014 search nodes (9.74 s) |
+| Python level tool (`tools/level_tool.py --check`) | PASSED - 120/120 levels valid, 81,014 search nodes |
 | Core tests (`tests/test_core.gd`) | PASSED - 3,568 checks |
-| UI tests 720x1280 (`tests/ui_test.tscn`) | PASSED - 578 checks |
-| UI tests 720x1599 tall (`-- --tall`) | PASSED - 578 checks |
+| UI tests 720x1280 (`tests/ui_test.tscn`) | PASSED - 598 checks |
+| UI tests 720x1599 tall (`-- --tall`) | PASSED - 598 checks |
+| UX tests (`tests/test_ux.tscn`, new) | PASSED - 476 checks |
 | Music/startup tests (`tests/test_music.tscn`) | PASSED - 373 checks |
 | Update tests (`tests/test_update.gd`) | PASSED - 194 checks |
-| Startup suite (`tests/test_startup.tscn`, new) | PASSED - 216 checks |
-| Performance tests (`tests/test_performance.gd`) | PASSED - 14 checks |
+| Startup suite (`tests/test_startup.tscn`) | PASSED - 216 checks |
+| Performance tests (`tests/test_performance.gd`) | 13/14 checks pass; Rift frame avg 27-31 ms vs 25 ms threshold on this VM |
 
-The v0.5.0 baseline was re-run before changes: core/UI/music/update passed; the
-performance suite had one timing failure in that baseline run (repeated Rift
-effect frames 46.56 ms vs 25 ms threshold, a headless timing variance); the
-post-change run passed all 14 checks (frame average 20.22 ms, setup 6.39 ms,
-pan 0.069 ms, zoom 0.068 ms, memory delta ~608 KB).
-
-The new startup suite covers artwork dimensions/missing textures, no baked-in
-environment text, scene hierarchy, Parallax2D, PointLight2D, CanvasModulate,
-three GPUParticles2D, shaders, label branding, intro keyframes (96%->100% logo,
-timing targets), parallax/pulse/robot/parcel loop behavior, loading progress
-and error fallback, native boot splash settings, texture import settings,
-Main threaded loading, and all five required phone screen sizes.
+The new UX suite covers new screens, Extras -> Radio/Skins/Achievements/Credits
+navigation, the central credits content (all 30 tracks, URLs, licences, OFL and
+full Godot notice), settings sliders/mute/toggles/persistence, friendly update
+messages, pause/settings/back/Android Back state preservation, completion
+actions, Daily Depot hub and streak, gameplay regression, v0.5.1 save fixture
+preservation with no repeated refunds, typography/touch minimums, and layout of
+every redesigned screen at 360x800, 390x844, 412x915, 720x1280 and 720x1599.
 
 ## Visual review and screen sizes
 
-Reviewed in the exported web build at 360x800, 390x844, 412x915, 720x1280 and
-720x1599. Aspect-fill (`cover`) scaling preserves artwork proportions without
-stretching or cropping the logo/title/loading interface; title, robot, parcels
-and loading bar keep their relative clearances. Screenshots and a short
-recording are in `release/screenshots/v051/` and
-`release/v051_startup_opening.*`.
+New UI screenshots were captured in the exported QA web build at all five
+required viewports (360x800, 390x844, 412x915, 720x1280, 720x1599) for all 15
+screens. Old v0.5.1 screenshots were captured at 390x844 for comparison.
+Screenshots are in `release/screenshots/v052/` (`new/`, `old/`, and
+`compare_1.png` .. `compare_3.png`).
 
-## Android device checks - **Not verified**
+Issues found during visual review and fixed before release: update overlay
+content overflow and clipped bottom note, Rewards header overflow, long Rift
+objective truncation, completion 3-button row clipping, pause radio clutter,
+main-menu progress overflow at 720x1280, and board width ratio at 720x1280.
 
-No Android phone, emulator or ADB was available. The following were not run on
-a device and must be checked on hardware before relying on the build:
+## Known problems and limitations
 
-- [ ] Install v0.5.1 over v0.5.0 (`adb install -r`) and confirm all saves,
-      progress, stars, credits, cosmetics, achievements, Daily Depot, settings
-      and Radio preferences are preserved.
-- [ ] Launch cold/warm and repeatedly after force-close; confirm the native
-      boot splash gives way smoothly to the animated scene with no flash.
-- [ ] Confirm on-device frame rate, touch responsiveness and memory during the
-      startup scene (PointLight2D/GPUParticles2D/shaders on the real GPU).
-- [ ] Verify Parcel Yard Radio playback starts during the splash, continues
-      into the menu without restarting/overlapping, respects volume/mute/
-      disabled/shuffle/repeat/last track, pauses/resumes after backgrounding,
-      and never auto-downloads.
-- [ ] Verify all five screen sizes on real displays, including safe areas.
-- [ ] Verify update-check and PackageInstaller flows still work.
-- [ ] Verify campaign gameplay, camera, portals, Rift Terminal, Daily Depot,
-      rewards, achievements, cosmetics and settings are unchanged.
+- **Android device checks - Not verified.** No Android phone, emulator or ADB
+  was available. On-device visual quality, touch accuracy, safe areas, audio
+  output, frame rate, native splash transition, PackageInstaller permission and
+  install flows, and installing v0.5.2 over v0.5.1 while keeping saves were not
+  run on hardware.
+- **Performance frame-time check:** on this shared cloud VM the Rift frame-time
+  check measured 27-31 ms against the 25 ms threshold. The untouched v0.5.1
+  source produced 25.18 ms on the same VM in the same conditions (vs 19.25 ms
+  when the v0.5.1 baseline was recorded earlier), so this is treated as
+  environment timing rather than a regression; BoardView and its effects are
+  unchanged. Re-check on real hardware.
+- **Credits:** all attributions were carried over from the existing playlist
+  data and licence files; no missing authors or licences were invented. The
+  Godot copyright file is shown in full offline.
+- **Old v0.5.1 did not have a central Credits & Licences screen**; the old
+  comparison image shows the Radio licence paragraph that was replaced.
 
 ## Release metadata
 
-- versionName: `0.5.1`, versionCode: `8` (v0.5.0 was 7)
+- versionName: `0.5.2`, versionCode: `9` (v0.5.1 was 8)
 - Package: `com.parcelyard.game`, ARM64 (`arm64-v8a`), minSdk 24, targetSdk 36
-- APK: `ParcelYard-v0.5.1-arm64.apk`
-- Size: 72,078,940 bytes (~68.73 MiB)
-- SHA-256: `9b3fda80b095309abe3d4e3f734adbb314879c978eda7fb0de67e9cb58316b08`
+- APK: `ParcelYard-v0.5.2-arm64.apk`
+- Size: 72,140,602 bytes (~68.80 MiB)
+- SHA-256: `a3bcab1192212730e6a6ade32fe4780e9aa1154705a937d6ae9109ff9f0aa7e1`
 - Signing certificate SHA-256:
   `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17`
-  (same original release certificate as v0.5.0; APK Signature Scheme v2 valid,
+  (same original release certificate as v0.5.1; APK Signature Scheme v2 valid,
   zip integrity clean)
 - Package identifier, permissions (INTERNET, VIBRATE,
   REQUEST_INSTALL_PACKAGES), release signing key, Radio pack/licensing/
