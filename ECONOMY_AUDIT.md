@@ -1,5 +1,12 @@
 # Parcel Yard v0.4.2 - Reward Economy Audit
 
+> **v0.5.0 note:** The campaign now has **120 levels across 10 chapters**
+> (360 stars). Reward rates and the one-time warehouse refund rule are
+> unchanged; campaign completion achievements and chapter bonuses extend to
+> the new **The Rift Terminal** chapter 10 (levels 109-120). Save format is now
+> **v7** (backup `.v6.bak`); the numbers below describe the v0.4.2 baseline
+> economy and remain valid for levels 1-108.
+
 Internal design and balance report. Values match `src/core/economy.gd`,
 `src/core/rewards.gd` and `src/core/save_manager.gd`.
 

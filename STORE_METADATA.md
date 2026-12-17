@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.4.2 draft)
+# Parcel Yard - Store Metadata (v0.5.0 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.4.2 (versionCode 6)
+- **Version:** 0.5.0 (versionCode 7)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.4.2. The developer name shown on a store listing is configured
+> is part of v0.5.0. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -24,7 +24,7 @@ Bytes2 Ltd owns third-party music or third-party software.
 
 ## Short description (80 characters or fewer)
 
-Sort every parcel. 108 conveyor logic puzzles. Offline radio.
+Sort every parcel. 120 conveyor logic puzzles. Offline radio.
 
 ## Full description (draft)
 
@@ -32,11 +32,16 @@ Parcel Yard is an offline conveyor-belt logic puzzle game for Android. Rotate
 belts, switch gates and guide coloured parcels to matching chutes without
 collisions, loops or dead ends.
 
-- 108 hand-built campaign levels across 9 chapters (12 per chapter): Starter
+- 120 hand-built campaign levels across 10 chapters (12 per chapter): Starter
   Depot, The Busy Sorting Yard, Night Shift, Sort and Send, Switchyard, Double
-  Dispatch, Precision Depot, Cargo Chaos and Master Dispatcher.
-- Locked belts, one-way lanes, automatic sorters, switch gates and
-  multi-parcel puzzles.
+  Dispatch, Precision Depot, Cargo Chaos, Master Dispatcher and the new
+  large-map tenth zone, The Rift Terminal (levels 109-120, 18x14 up to 40x24).
+- Locked belts, one-way lanes, automatic sorters, switch gates, real linked
+  energy portals and multi-parcel puzzles.
+- Large-map camera controls for The Rift Terminal: drag to pan, pinch or buttons
+  to zoom, Fit Map overview and Reset View, with Godot-native portal, gate,
+  conveyor and particle effects. Startup shows the Bytes2 Ltd splash for about
+  3 seconds and starts installed Parcel Yard Radio music during the splash.
 - Optional Daily Depot puzzle with deterministic daily rewards.
 - Earn credits from first clears, star upgrades, chapter bonuses and
   achievements. Unlock 16 cosmetics across conveyor, parcel, board theme and
