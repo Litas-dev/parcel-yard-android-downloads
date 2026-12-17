@@ -18,13 +18,24 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets
-          curl -fL --retry 5 --retry-delay 3 --max-time 300 -o assets/ParcelYard-v0.5.2-arm64.apk "https://tmpfiles.org/dl/1797523407.b82a8f6cc1dc49cf/wVAkGVj0xsIh/parcelyard-v0.5.2-arm64.apk"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+          fetch() {
+            local out="$1" url="$2"
+            local code
+            for i in 1 2 3 4 5; do
+              code=$(curl -sS -L -A "$UA" -H 'Referer: https://tmpfiles.org/' --retry 3 --retry-all-errors --retry-delay 4 --max-time 300 -o "$out" -w '%{http_code}' "$url" || true)
+              if [ "$code" = "200" ]; then echo "OK $out"; return 0; fi
+              echo "retry $out HTTP $code"; sleep 6
+            done
+            echo "::error::download failed $out HTTP $code"; return 1
+          }
+          fetch assets/ParcelYard-v0.5.2-arm64.apk "https://tmpfiles.org/dl/1797523407.b82a8f6cc1dc49cf/wVAkGVj0xsIh/parcelyard-v0.5.2-arm64.apk"
+          fetch assets/update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
+          fetch assets/SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
+          fetch assets/RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
+          fetch assets/README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
+          fetch assets/STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
+          fetch assets/ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
       - name: Verify APK size, SHA-256 and manifest
         run: |
           set -euo pipefail
@@ -50,12 +61,14 @@ jobs:
       - name: Download docs
         run: |
           set -euo pipefail
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
-          curl -fL --retry 5 --retry-delay 3 --max-time 120 -o update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+          fetch() { curl -sS -L -A "$UA" -H 'Referer: https://tmpfiles.org/' --retry 5 --retry-all-errors --retry-delay 4 --max-time 120 -f -o "$1" "$2"; }
+          fetch README.md "https://tmpfiles.org/dl/1797523408.61f288372aa655be/wQAFGoj0pCU6/readme.md"
+          fetch RELEASE_NOTES.md "https://tmpfiles.org/dl/1797523408.3c54ffec58210cc1/waACGQjC8Lfv/release_notes.md"
+          fetch STORE_METADATA.md "https://tmpfiles.org/dl/1797523408.0a9261dc3eb687d2/wUAoGQjwpyLc/store_metadata.md"
+          fetch ECONOMY_AUDIT.md "https://tmpfiles.org/dl/1797523408.0d5fa1db412d5357/w4AGGrj6pRTm/economy_audit.md"
+          fetch SHA256SUMS.txt "https://tmpfiles.org/dl/1797523407.60e37c05ba5fd005/wwAQGojO8NAg/sha256sums.txt"
+          fetch update-manifest.json "https://tmpfiles.org/dl/1797523407.37bf9a5d9099ee20/wLAtGcjtxOWR/update-manifest.json"
           python3 -c "import json; m=json.load(open('update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
           grep -q 'aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17' README.md
       - name: Commit docs
