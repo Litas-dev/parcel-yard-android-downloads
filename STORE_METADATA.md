@@ -1,65 +1,93 @@
-# Parcel Yard - Google Play preparation metadata (v0.4.1)
+# Parcel Yard - Store Metadata (v0.4.2 draft)
 
-Internal preparation document for a future Google Play publication. No Google Play Console account, developer profile or store listing was created or changed during v0.4.1.
+Prepared listing copy for a future store release.
 
-## Identity
+- **Game name:** Parcel Yard
+- **Developer / publisher display name:** Bytes2 Ltd
+- **Package:** `com.parcelyard.game`
+- **Version:** 0.4.2 (versionCode 6)
+- **Category:** Puzzle
+- **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
-| Field | Value |
-| --- | --- |
-| Application name | Parcel Yard |
-| Package identifier (unchanged) | `com.parcelyard.game` |
-| Version name | `0.4.1` |
-| Version code | `5` |
-| Intended Google Play developer display name | **Bytes2 Ltd** |
-| Company attribution in game | "A game by Bytes2 Ltd" |
-| Splash / About company name | Bytes2 Ltd (exact spelling) |
-| Platform | Android |
-| Category | Puzzle / Logic |
-| Price model | Free, no ads, no in-app purchases |
-| Orientation | Portrait |
-| Minimum Android | 7.0 (API 24) |
-| Native ABI | ARM64 (`arm64-v8a`) |
+> Google Play distribution has separate technical requirements from the direct
+> GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
+> is part of v0.4.2. The developer name shown on a store listing is configured
+> in the store console and is not changed by the game.
 
-The Google Play developer display name is set separately in Google Play Console. Showing Bytes2 Ltd inside the game does not change the publisher identity on Google Play. No claim is made that Bytes2 Ltd owns third-party music or third-party software; music remains under its own CC BY 4.0 / CC0 1.0 licences and third-party notices stay in the app and release notes.
+## Branding and attribution
+
+Parcel Yard is a game by **Bytes2 Ltd**. The in-game splash, main menu and
+About section show the exact attribution "A game by Bytes2 Ltd" with the
+typographic wordmark. No official Bytes2 Ltd corporate logo is claimed or used.
+Music remains under its own Creative Commons licences; no claim is made that
+Bytes2 Ltd owns third-party music or third-party software.
 
 ## Short description (80 characters or fewer)
 
-Sort every parcel. Build your warehouse. 108 conveyor logic puzzles.
+Sort every parcel. 108 conveyor logic puzzles. Offline radio.
 
 ## Full description (draft)
 
-Parcel Yard is an offline conveyor-belt logic puzzle game for Android. Rotate belts and switch gates, route coloured parcels to matching chutes, and avoid collisions and dead ends.
+Parcel Yard is an offline conveyor-belt logic puzzle game for Android. Rotate
+belts, switch gates and guide coloured parcels to matching chutes without
+collisions, loops or dead ends.
 
-- 108 hand-built campaign levels across 9 chapters (12 per chapter): Starter Depot, The Busy Warehouse, Night Shift, Sort and Send, Switchyard, Double Dispatch, Precision Depot, Cargo Chaos and Master Dispatcher.
-- Locked belts, one-way lanes, automatic sorters, switch gates and multi-parcel puzzles.
-- Grow your own warehouse: open six working areas, install seven upgrades and raise warehouse reputation as you play.
-- Earn credits from first-time clears, star upgrades, chapter bonuses and achievements. Spend them on practical upgrades and tiered Common, Uncommon, Rare and Prestige cosmetics.
-- Offline Daily Depot puzzle with deterministic daily rewards.
-- Optional Parcel Yard Radio: 30 licensed lo-fi instrumentals downloaded from a separate public music pack repository, then played offline. Independent master, music and effect volume controls.
-- No ads, no tracking, no account registration, no analytics and no unnecessary permissions. Internet access is used only for optional GitHub update checks/downloads and the optional music pack download.
-- Progress from earlier versions is migrated automatically with progress, stars, achievements, owned cosmetics, audio and music settings preserved.
+- 108 hand-built campaign levels across 9 chapters (12 per chapter): Starter
+  Depot, The Busy Sorting Yard, Night Shift, Sort and Send, Switchyard, Double
+  Dispatch, Precision Depot, Cargo Chaos and Master Dispatcher.
+- Locked belts, one-way lanes, automatic sorters, switch gates and
+  multi-parcel puzzles.
+- Optional Daily Depot puzzle with deterministic daily rewards.
+- Earn credits from first clears, star upgrades, chapter bonuses and
+  achievements. Unlock 16 cosmetics across conveyor, parcel, board theme and
+  destination categories, with a live board preview before buying or equipping.
+- Separate Skins and Achievements views, readable progress cards and filters
+  for all, in-progress and completed achievements.
+- Optional Parcel Yard Radio: 30 licensed lo-fi instrumentals downloaded once
+  from a separate public music repository, then played offline with large
+  mobile controls and independent master, music and effect volume.
+- Simple mobile Settings with volume, feedback, help, updates, about and saved
+  data sections.
+- No ads, no in-app purchases, no loot boxes, no energy timers, no accounts, no
+  analytics and no tracking. Internet access is used only for optional GitHub
+  update checks/downloads and the optional music pack download.
+- Saves from earlier versions migrate automatically, preserving progress,
+  stars, achievements, owned cosmetics, credits, music and settings. The
+  one-time migration is never repeated.
 
 A game by Bytes2 Ltd.
 
-## Permissions and privacy summary
+## Permissions and privacy summary (direct GitHub APK build)
 
-- `INTERNET`: optional GitHub app update checks/downloads and optional music pack downloads only.
+- `INTERNET`: optional GitHub app update checks/downloads and optional music
+  pack downloads only.
 - `VIBRATE`: haptic feedback.
-- `REQUEST_INSTALL_PACKAGES`: hand a verified update APK to Android's own installer; Android still asks the user to confirm.
-- No storage, location, camera, microphone, contacts or advertising permissions.
-- Progress, settings, music and downloaded updates stay in app-private storage.
+- `REQUEST_INSTALL_PACKAGES`: hand a verified update APK to Android's own
+  installer for the direct-download build; Android still asks the user to
+  confirm. This permission is not used by a future Google Play build.
+- No storage, location, camera, microphone, contacts or advertising
+  permissions.
+- Progress, settings, cosmetics, music and downloaded updates stay in
+  app-private storage.
 - No ads SDK, analytics SDK, account system or third-party tracking.
 
 ## Assets and credits
 
 - Application icon and in-game artwork: original Parcel Yard artwork.
-- Music: 30 instrumentals by Purrple Cat (21), A. Cooper (5) under CC BY 4.0 and HoliznaCC0 (4) under CC0 1.0. Credits and licence texts appear in Parcel Yard Radio, the music pack and release notes.
-- Fonts and engine: Godot 4.8 and its bundled third-party notices remain as shipped.
-- No official Bytes2 Ltd logo exists in the project assets; the splash and branding use a typographic wordmark with the exact company name "Bytes2 Ltd".
+- Music: 30 instrumentals by Purrple Cat (21) and A. Cooper (5) under
+  CC BY 4.0, and HoliznaCC0 (4) under CC0 1.0. Credits and licence information
+  appear in Parcel Yard Radio, the music manifest, the music pack and release
+  notes.
+- Fonts and engine: Godot 4.8 and its bundled third-party notices remain as
+  shipped.
+- Branding: Parcel Yard, Bytes2 Ltd, startup splash, main menu and About
+  attribution, and dynamic version display.
 
 ## Data safety checklist for a future listing
 
 - Collects no user data; no data shared with third parties.
 - No account creation.
-- Network requests are user-triggered or optional automatic update checks against the public GitHub release API; music pack downloads are user-triggered.
-- No ads or in-app purchases.
+- Network requests are optional automatic update checks against the public
+  GitHub release API (direct build), user-triggered app update downloads and
+  user-triggered music pack downloads.
+- No ads, in-app purchases or subscriptions.
