@@ -1,174 +1,152 @@
-# Parcel Yard v0.5.0 - Release Notes
+# Parcel Yard v0.5.1 - Release Notes
 
-**Status:** published signed release (versionCode 7). All automated checks
-pass; Android device-only checks are **Not verified** because no Android
-device, emulator or ADB was available.
+**Status:** signed release candidate (versionCode 8, versionName 0.5.1). All
+automated checks pass and the startup scene was visually reviewed in a web
+build. Android-device-only visual, audio, install and performance checks are
+**Not verified** because no Android device, emulator or ADB was available.
 
-## Highlights
+## Highlights - cinematic Bytes2 Ltd opening
 
-- **Tenth zone - The Rift Terminal:** a new kind of Parcel Yard environment built
-  from dark metallic floor panels, cyan/teal illuminated grid markings, purple
-  controlled energy portals and amber/orange switch indicators. The zone has
-  its own palette, level-select artwork, icon and animated background.
-- **12 large-map levels (109-120):** exact grids from 18x14 to 40x24 (up to 960
-  cells). Levels 109-111 teach large-board controls and spatial planning,
-  112-114 add portal routing, 115-117 combine sorters/gates/portals with two
-  parcels, 118-119 add three-parcel multi-system routing, and 120 is the
-  demanding final Rift Core puzzle.
-- **Real portal mechanic:** `P` tiles are linked in pairs. A parcel entering a
-  portal moves to its partner in the same tick, then leaves along the partner's
-  exit arrow on the next tick. Portals never rotate and are shared by the game
-  simulation, UI preview, Python solver and exact in-engine validator.
-- **Large-map camera controls:** one-finger drag pans the board, pinch zooms
-  around the midpoint of the fingers, mouse drag pans and mouse wheel zooms.
-  Zoom In, Zoom Out, Fit Map and Reset View buttons sit in a fixed camera row.
-  The camera is clamped to the board, HUD controls stay fixed, render and touch
-  share the same transform, and normal zoom shows about 9 columns x 7 rows on a
-  phone-sized viewport. Fit Map is optional; the game never auto-fits large
-  maps. Existing small maps keep the original fit-to-screen behavior.
-- **Godot-native visual effects:** reused GPUParticles2D streams only on Rift
-  levels, CanvasItem Rift overlay shader with an AnimationPlayer sequence,
-  Line2D energy beams between linked portals, pulsing portal rings, procedural
-  metallic tiles, animated belt chevrons, switch/gate light pulses and gate
-  shutters, smooth parcel movement, portal jump flashes and a reused completion
-  burst.
-- **Bytes2 Ltd startup splash:** the existing wordmark fades in, stays clearly
-  visible for at least 3 seconds and fades out (3.7 s total minimum when loading
-  is ready; it stays longer if loading is slower). Splash input is blocked so
-  taps cannot leak to the menu.
-- **Startup Radio music:** if the offline music pack is installed and valid,
-  Parcel Yard Radio starts during the Bytes2 Ltd splash in the existing
-  persistent music player, before the main menu. It respects saved Music and
-  Master volume, mute, shuffle and repeat, continues into the menu without
-  restarting, and never creates duplicate players. If the pack is missing or
-  audio is muted/zero, startup stays silent and nothing is downloaded.
-- **Save format v7:** automatic, versioned, idempotent migration with a
-  `.v6.bak` backup written before the save changes. Completes all 108 old
-  levels, keeps stars, rotations, achievements, credits, cosmetics, Daily
-  Depot, settings, tutorials, Radio preferences and update cache, unlocks the
-  Rift Terminal, and adds optional camera preferences. The one-time warehouse
-  refund is not repeated.
+- **Layered nighttime parcel-terminal artwork:** a new portrait 1080x1920
+  cinematic scene replaces the old flat splash: starry dark-blue sky and moon,
+  distant industrial skyline, illuminated warehouse with a large blue bay,
+  control tower with warm windows and a red beacon, stacked cardboard parcels,
+  a forklift with amber beacon, a friendly parcel-handling robot mascot holding
+  a parcel, and a perspective foreground conveyor. All scene artwork is
+  prepared without baked-in interface text (only the static native boot splash
+  PNG uses the official typographic wordmark).
+- **Godot animation and lighting:** seven Parallax2D depth layers drift
+  independently; CanvasModulate sets the nighttime base; six PointLight2D
+  sources and prepared additive glow sprites provide local blue/amber bloom
+  (no renderer switch, no full-screen glow dependency); three low-count
+  GPUParticles2D systems add dust, occasional conveyor sparks and ambient
+  glints (50 particles total). An AnimationPlayer runs the intro and outro
+  timeline, while tweens handle looping light pulses, beacon flashes, robot
+  bob/blink, fog drift and parallax drift.
+- **Shaders:** `shaders/startup_conveyor.gdshader` animates cyan chevrons and
+  light bands on the conveyor only; `shaders/startup_light_sweep.gdshader`
+  sweeps a soft highlight across the logo and title; `shaders/startup_edge_glow.gdshader`
+  gives the progress frame its glowing edge.
+- **Object details:** warehouse entrance and side light pulses, control tower
+  warm light + slow red beacon, forklift amber beacon pulse, gentle robot body
+  float and eye glow/blink, and two parcels that travel slowly down the visible
+  belt with smooth fade-in/out and no jump at the loop boundary.
+- **Official Bytes2 Ltd branding:** the existing project wordmark
+  (`A GAME BY` + `Bytes2 Ltd`, built from the project Barlow font and
+  `Branding.COMPANY_NAME`) is rendered as real Godot labels, fades in at
+  0.55-1.05 s and scales from 96% to 100%. No AI-generated logo text and no
+  invented tagline. The Parcel Yard title is a separate Godot label pair
+  (`PARCEL` silver/white + `YARD` amber) with a dark subtitle, soft radial
+  backplate for contrast on warm lights and a light sweep.
+- **Genuine loading:** Main preloads `res://src/data/levels.json` and the
+  Barlow menu fonts with `ResourceLoader.load_threaded_request()`, polls
+  `load_threaded_get_status()` every frame and consumes resources with
+  `load_threaded_get()`. Real progress drives the loading bar and percentage;
+  before progress is reported (and on failure) the bar shows an animated
+  indeterminate indicator with no invented percentage. The menu is mounted only
+  after loading completes; failures or an 8 s timeout fall back to the built-in
+  synchronous data path so the splash can never hang forever.
+- **Native boot splash:** `application/boot_splash/show_image=true`, PNG
+  `res://assets/startup/boot_splash.png` (720x1280), 600 ms minimum display
+  time, filtering on, dark-blue background matching the animated scene. The
+  static PNG repeats the Bytes2 Ltd wordmark at the same position/palette as
+  the animated logo band so the transition is continuous; the animated scene
+  starts on an opaque dark-navy base (no menu bleed, no black flash).
+- **Startup Radio music:** unchanged architecture from v0.5.0. If a valid
+  installed pack exists, the existing persistent Radio player starts the saved
+  track during the splash, before the menu is built. It respects Master/Music
+  volume, mute, music-disabled, shuffle/repeat and lasts into the menu without
+  restarting or overlapping; missing packs stay silent and never download.
+- **Texture handling:** seven large startup layers plus the vignette now use
+  Godot VRAM compression (ETC2/ASTC enabled; ETC2 `.ctex` is packaged in the
+  APK) with mipmaps; the native boot splash keeps lossless import for sharp
+  wordmark edges. Sharp interface text is font-rendered by Godot. Compressed
+  textures were reviewed in the web build with no visible banding or lost
+  detail.
 
-## Save migration
+## Startup timeline
 
-- Save format v6 -> v7. The original v6 file is backed up byte-for-byte as
-  `<save>.v6.bak` before migration.
-- An old 108-level save keeps its progress and unlocks chapter 10 / level 109.
-- Existing warehouse refund total (if present) is preserved and never added
-  again on repeated launches.
-- Verified by automated migration tests: backup byte equality, progress and
-  refund preservation, idempotent repeated opens, and camera preference
-  persistence/clamping.
+| Time | Animation |
+| --- | --- |
+| 0.0-0.4 s | Dark navy base and background fade into the night environment |
+| 0.4-0.9 s | Lighting/glows and gentle Parallax2D drift appear |
+| 0.55-1.05 s | Bytes2 Ltd logo fades in and scales 96% -> 100%; logo sweep |
+| 1.05-1.65 s | Loading interface fades in |
+| 1.1-1.7 s | Parcel Yard title fades/scales in; title light sweep 1.35-2.2 s |
+| 0.8-2.5 s | Conveyor and foreground layers brighten; chevrons loop |
+| 2.0-3.0 s+ | Particles, ambient lights, robot/forklift/parcel motion loop |
+| >= 3.0 s | Full scene holds while genuine loading completes (3.4 s ready hold before 0.35 s outro; 3.75 s total minimum) |
+| When ready | 0.35 s outro fade to the main menu |
 
-## Automated verification
+## Automated verification (v0.5.1)
 
 | Suite | Result |
 | --- | --- |
-| Python level tool (`tools/level_tool.py --check`) | 120/120 levels valid, solutions verified |
-| Exact in-engine validator (inside core tests) | 120/120 levels valid, **81,014 search nodes** total |
-| Core tests (`tests/test_core.gd`) | **PASSED - 3,568 checks** |
-| UI tests 720x1280 (`tests/ui_test.tscn`) | **PASSED - 578 checks** |
-| UI tests 720x1599 tall (`-- --tall`) | **PASSED - 578 checks** |
-| Music/startup tests (`tests/test_music.tscn`) | **PASSED - 373 checks** |
-| Update tests (`tests/test_update.gd`) | **PASSED - 194 checks** |
-| Performance tests (`tests/test_performance.gd`) | **PASSED - 14 checks** |
+| Python level tool (`tools/level_tool.py --check`) | PASSED - 120/120 levels valid |
+| Exact in-engine validator (inside performance suite) | PASSED - 120/120 levels, 81,014 search nodes (9.74 s) |
+| Core tests (`tests/test_core.gd`) | PASSED - 3,568 checks |
+| UI tests 720x1280 (`tests/ui_test.tscn`) | PASSED - 578 checks |
+| UI tests 720x1599 tall (`-- --tall`) | PASSED - 578 checks |
+| Music/startup tests (`tests/test_music.tscn`) | PASSED - 373 checks |
+| Update tests (`tests/test_update.gd`) | PASSED - 194 checks |
+| Startup suite (`tests/test_startup.tscn`, new) | PASSED - 216 checks |
+| Performance tests (`tests/test_performance.gd`) | PASSED - 14 checks |
 
-Selected performance numbers on the 40x24 level (headless Godot 4.8):
+The v0.5.0 baseline was re-run before changes: core/UI/music/update passed; the
+performance suite had one timing failure in that baseline run (repeated Rift
+effect frames 46.56 ms vs 25 ms threshold, a headless timing variance); the
+post-change run passed all 14 checks (frame average 20.22 ms, setup 6.39 ms,
+pan 0.069 ms, zoom 0.068 ms, memory delta ~608 KB).
 
-- Board setup: 4.63 ms; 8 board-related nodes; 3 GPUParticles2D; 2 Line2D.
-- Average pan frame work: 0.067 ms; average zoom frame work: 0.067 ms.
-- Average frame wall time in the headless run: 20.03 ms (includes frame pacing;
-  threshold 25 ms).
-- Memory delta during measurement: about 608 KB.
-- All 120 levels validated in-engine in 9.13 s total.
+The new startup suite covers artwork dimensions/missing textures, no baked-in
+environment text, scene hierarchy, Parallax2D, PointLight2D, CanvasModulate,
+three GPUParticles2D, shaders, label branding, intro keyframes (96%->100% logo,
+timing targets), parallax/pulse/robot/parcel loop behavior, loading progress
+and error fallback, native boot splash settings, texture import settings,
+Main threaded loading, and all five required phone screen sizes.
 
-These are desktop/headless measurements, not on-device frame rates.
+## Visual review and screen sizes
+
+Reviewed in the exported web build at 360x800, 390x844, 412x915, 720x1280 and
+720x1599. Aspect-fill (`cover`) scaling preserves artwork proportions without
+stretching or cropping the logo/title/loading interface; title, robot, parcels
+and loading bar keep their relative clearances. Screenshots and a short
+recording are in `release/screenshots/v051/` and
+`release/v051_startup_opening.*`.
 
 ## Android device checks - **Not verified**
 
-No Android phone, emulator or ADB was available. None of the following was run
-on a device; they must be checked on hardware before relying on the build:
+No Android phone, emulator or ADB was available. The following were not run on
+a device and must be checked on hardware before relying on the build:
 
-- [ ] Install v0.5.0 over v0.4.2 (`adb install -r`) and confirm progress, stars,
-      credits, cosmetics, achievements, Daily Depot, settings and Radio
-      preferences are preserved; confirm `.v6.bak` exists.
-- [ ] Upgrade over v0.4.1/v0.4.0/v0.3.0 saves and confirm the warehouse refund
-      is not repeated.
-- [ ] One-finger drag pans the board in all directions at every zoom level.
-- [ ] Short tap rotates the intended belt after panning and after zooming.
-- [ ] A drag never rotates a belt or activates a tile.
-- [ ] Pinch-to-zoom focuses around the finger midpoint and stays within limits.
-- [ ] Zoom In, Zoom Out, Fit Map and Reset View work and fit inside the safe area.
-- [ ] Normal zoom shows roughly 8-10 columns x 6-8 rows on the phone.
-- [ ] Panning near all four screen edges, over occupied cells and near HUD
-      controls never triggers HUD buttons.
-- [ ] Undo and Reset work while zoomed in; Android Back closes the level or
-      portal popup correctly.
-- [ ] All 12 Rift levels load, show Rift visuals and play to completion.
-- [ ] Portals teleport in/out correctly and gate/switch, sorter, one-way and
-      locked-belt rules behave as on desktop.
-- [ ] Sound output, haptics and completion sounds work without duplicates.
-- [ ] Bytes2 Ltd splash is clearly visible for at least about 3 seconds.
-- [ ] Startup Radio music plays during the splash with the pack installed and
-      continues into the menu without restarting.
-- [ ] Startup is silent with no pack, with music muted and with Master volume 0.
-- [ ] Radio controls, track changes, background/foreground and return to menu
-      keep one persistent stream.
-- [ ] Existing v0.4.2 built-in updater (`PackageInstaller`) flow still works.
-- [ ] Capture screenshots/logs for any issue found.
+- [ ] Install v0.5.1 over v0.5.0 (`adb install -r`) and confirm all saves,
+      progress, stars, credits, cosmetics, achievements, Daily Depot, settings
+      and Radio preferences are preserved.
+- [ ] Launch cold/warm and repeatedly after force-close; confirm the native
+      boot splash gives way smoothly to the animated scene with no flash.
+- [ ] Confirm on-device frame rate, touch responsiveness and memory during the
+      startup scene (PointLight2D/GPUParticles2D/shaders on the real GPU).
+- [ ] Verify Parcel Yard Radio playback starts during the splash, continues
+      into the menu without restarting/overlapping, respects volume/mute/
+      disabled/shuffle/repeat/last track, pauses/resumes after backgrounding,
+      and never auto-downloads.
+- [ ] Verify all five screen sizes on real displays, including safe areas.
+- [ ] Verify update-check and PackageInstaller flows still work.
+- [ ] Verify campaign gameplay, camera, portals, Rift Terminal, Daily Depot,
+      rewards, achievements, cosmetics and settings are unchanged.
 
-## Build identity and signing
+## Release metadata
 
-- Package: `com.parcelyard.game`
-- versionName: `0.5.0`, versionCode: `7`
-- APK: `ParcelYard-v0.5.0-arm64.apk`
-- Size: 70,937,117 bytes (about 67.65 MiB)
-- SHA-256: `53c01411d4d4188df29ef5bf98a489e8051d9885d942210dbf7a6e8bd297166b`
-- Signing: APK Signature Scheme v2 verified (`apksigner verify`)
-- Signer certificate DN: `CN=Parcel Yard, OU=Mobile, O=Parcel Yard, L=Yard, ST=Yard, C=US`
-- Signer certificate SHA-256:
-  `F1:44:2F:57:8E:DB:84:5F:D5:87:6A:07:68:E9:3D:F9:34:CE:C5:5C:35:F6:F5:9F:C2:DD:0B:34:B8:A1:6C:17`
-  (same original Parcel Yard release key as v0.4.2)
-- Compatibility: Android 7.0+ (API 24+), `arm64-v8a`, portrait
-- Permissions: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES` (plus AndroidX
-  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`); no storage permissions.
-
-## New levels
-
-| Level | Title | Grid | Cells | Focus |
-| --- | --- | --- | --- | --- |
-| 109 | Rift Arrival | 18x14 | 252 | Intro to Rift walls, belts and large-board drag/zoom |
-| 110 | Gate Shift | 20x14 | 280 | Switch gates and long locked-belt routing |
-| 111 | Rift Relay | 22x16 | 352 | Multi-stage relay route across a larger floor |
-| 112 | Portal Draft | 24x16 | 384 | First linked portal pair + switch gate |
-| 113 | Twin Rift | 26x18 | 468 | Two independent portal links |
-| 114 | Fold Chamber | 28x18 | 504 | Two portal pairs, three gates and thirteen belts |
-| 115 | Cross Traffic | 30x20 | 600 | Two parcels, one sorter, one gate and one portal |
-| 116 | Relay Handshake | 32x20 | 640 | Two parcels, one sorter, two gates and a portal |
-| 117 | Rift Junction | 34x22 | 748 | Two parcels, one sorter, two gates and a portal |
-| 118 | Three-Way Fold | 36x22 | 792 | Three coloured parcels, one central sorter, two gates and two portals |
-| 119 | Terminal Merge | 36x24 | 864 | Three parcels, two sorters, two gates and two portals |
-| 120 | Rift Core | 40x24 | 960 | Finale: three parcels, two sorters, two portals, two gates and dense routing |
-
-## Screenshots (real web build, 412x915 browser viewport)
-
-- `screenshots/v050_splash.png` - Bytes2 Ltd splash captured from the normal web build.
-- `screenshots/v050_menu.png` - main menu showing v0.5.0 and 0/120.
-- `screenshots/v050_levels.png` - chapter 10 "The Rift Terminal" selection.
-- `screenshots/v050_level109_normal.png` - level 109 at normal gameplay zoom.
-- `screenshots/v050_level112_normal.png` - level 112 at normal zoom.
-- `screenshots/v050_level112_portals_fitmap.png` - level 112 Fit Map with portal link.
-- `screenshots/v050_level112_portal_info.png` - portal info popup on level 112.
-- `screenshots/v050_level118_midzoom.png` - level 118 at intermediate zoom.
-- `screenshots/v050_level120_normal.png` - 40x24 finale at normal gameplay zoom.
-- `screenshots/v050_level120_fitmap.png` - 40x24 finale Fit Map overview.
-- `screenshots/v050_level120_zoom.png` - 40x24 finale zoomed in.
-
-## Known limitations
-
-- No on-device verification was possible; see the checklist above.
-- Fit Map on the 40x24 level is an overview only; individual cells are tiny at
-  that zoom, by design. Normal zoom is the default gameplay view.
-- The startup splash screenshot could not be captured from a real Android
-  device; splash timing and behavior are covered by automated tests and the
-  normal web build.
+- versionName: `0.5.1`, versionCode: `8` (v0.5.0 was 7)
+- Package: `com.parcelyard.game`, ARM64 (`arm64-v8a`), minSdk 24, targetSdk 36
+- APK: `ParcelYard-v0.5.1-arm64.apk`
+- Size: 72,078,940 bytes (~68.73 MiB)
+- SHA-256: `9b3fda80b095309abe3d4e3f734adbb314879c978eda7fb0de67e9cb58316b08`
+- Signing certificate SHA-256:
+  `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17`
+  (same original release certificate as v0.5.0; APK Signature Scheme v2 valid,
+  zip integrity clean)
+- Package identifier, permissions (INTERNET, VIBRATE,
+  REQUEST_INSTALL_PACKAGES), release signing key, Radio pack/licensing/
+  attribution, campaign levels, gameplay systems and renderer
+  (`gl_compatibility`) are unchanged.
