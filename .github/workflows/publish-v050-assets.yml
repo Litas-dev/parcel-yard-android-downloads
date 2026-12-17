@@ -1,0 +1,51 @@
+name: publish-v050-assets
+on:
+  push:
+    paths:
+      - .github/workflows/publish-v050-assets.yml
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attach v0.5.0 release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="Litas-dev/parcel-yard-android-downloads"
+          REL="486416941"
+          mkdir -p out
+          fetch() {
+            page_url="$1"; out_name="$2"
+            direct=$(curl -fsSL -A "Mozilla/5.0" "$page_url" | grep -oE 'https://tmpfiles\.org/dl/[^"'"'"' <]+' | head -1)
+            echo "Downloading $out_name from $direct"
+            curl -fsSL -A "Mozilla/5.0" "$direct" -o "out/$out_name"
+          }
+          upload() {
+            file="$1"; name="$2"; ctype="$3"
+            curl -fsS -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              -H "Content-Type: $ctype" \
+              --data-binary "@$file" \
+              "https://uploads.github.com/repos/$REPO/releases/$REL/assets?name=$name"
+            echo
+          }
+          fetch "https://tmpfiles.org/wzAvGP0q4RwD/parcelyard-v0.5.0-arm64.apk" ParcelYard-v0.5.0-arm64.apk
+          echo "53c01411d4d4188df29ef5bf98a489e8051d9885d942210dbf7a6e8bd297166b  out/ParcelYard-v0.5.0-arm64.apk" | sha256sum -c -
+          upload out/ParcelYard-v0.5.0-arm64.apk ParcelYard-v0.5.0-arm64.apk application/vnd.android.package-archive
+          fetch "https://tmpfiles.org/wNAEGv0Sx7uK/update-manifest.json" update-manifest.json
+          upload out/update-manifest.json update-manifest.json application/json
+          fetch "https://tmpfiles.org/wTAeGO00xJ9E/sha256sums.txt" SHA256SUMS.txt
+          upload out/SHA256SUMS.txt SHA256SUMS.txt text/plain
+          fetch "https://tmpfiles.org/w7AOGr0qxrQS/release_notes.md" RELEASE_NOTES.md
+          upload out/RELEASE_NOTES.md RELEASE_NOTES.md text/markdown
+          fetch "https://tmpfiles.org/wpAQGI0yxwii/store_metadata.md" STORE_METADATA.md
+          upload out/STORE_METADATA.md STORE_METADATA.md text/markdown
+          fetch "https://tmpfiles.org/wMAkGl01xjRE/economy_audit.md" ECONOMY_AUDIT.md
+          upload out/ECONOMY_AUDIT.md ECONOMY_AUDIT.md text/markdown
+          fetch "https://tmpfiles.org/wMAtGU0ZxJFZ/readme.md" README.md
+          upload out/README.md README.md text/markdown
