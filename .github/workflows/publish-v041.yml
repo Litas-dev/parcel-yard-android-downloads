@@ -1,0 +1,68 @@
+name: Publish Parcel Yard v0.4.1
+
+on:
+  push:
+    paths:
+      - .github/workflows/publish-v041.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Trigger Parcel Yard v0.4.1 publication'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and verify release bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -X POST -o /tmp/bundle.tar.gz "https://temp.sh/pIjCc/v041_bundle.tar.gz"
+          echo "cb299f9ac3545301d4de1b7e8ccbc0cbbd50f1cdb5740ce6229497511eaeac95  /tmp/bundle.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/bundle
+          tar -xzf /tmp/bundle.tar.gz -C /tmp/bundle
+          echo "c3543e9efb01dfc591801801e3ac15e17586192af6c23d42ea0ca737e58de392  /tmp/bundle/ParcelYard-v0.4.1-arm64.apk" | sha256sum -c -
+          test "$(stat -c %s /tmp/bundle/ParcelYard-v0.4.1-arm64.apk)" = "70865978"
+      - name: Commit distribution documentation
+        run: |
+          set -euo pipefail
+          cp /tmp/bundle/README.md README.md
+          cp /tmp/bundle/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp /tmp/bundle/SHA256SUMS.txt SHA256SUMS.txt
+          cp /tmp/bundle/update-manifest.json update-manifest.json
+          cp /tmp/bundle/ECONOMY_AUDIT.md ECONOMY_AUDIT.md
+          cp /tmp/bundle/STORE_METADATA.md STORE_METADATA.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md SHA256SUMS.txt update-manifest.json ECONOMY_AUDIT.md STORE_METADATA.md
+          git commit -m "Publish Parcel Yard v0.4.1 distribution files"
+          git push origin HEAD:main
+      - name: Create v0.4.1 GitHub release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.4.1 >/dev/null 2>&1; then
+            echo "Release v0.4.1 already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create v0.4.1 \
+            --title "Parcel Yard v0.4.1" \
+            --notes-file /tmp/bundle/RELEASE_NOTES.md \
+            --latest \
+            /tmp/bundle/ParcelYard-v0.4.1-arm64.apk \
+            /tmp/bundle/RELEASE_NOTES.md \
+            /tmp/bundle/SHA256SUMS.txt \
+            /tmp/bundle/update-manifest.json \
+            /tmp/bundle/README.md \
+            /tmp/bundle/ECONOMY_AUDIT.md \
+            /tmp/bundle/STORE_METADATA.md
+      - name: Verify public release assets
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Accept: application/vnd.github+json" https://api.github.com/repos/Litas-dev/parcel-yard-android-downloads/releases/latest | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["tag_name"], d["html_url"]); assert d["tag_name"]=="v0.4.1"; names={a["name"] for a in d["assets"]}; assert "ParcelYard-v0.4.1-arm64.apk" in names; assert "update-manifest.json" in names; assert "SHA256SUMS.txt" in names; print(sorted(names))'
