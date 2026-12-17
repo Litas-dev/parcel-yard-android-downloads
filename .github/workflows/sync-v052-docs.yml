@@ -1,0 +1,35 @@
+name: Sync v0.5.2 public docs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-v052-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy docs from published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p docs_dl
+          gh release download v0.5.2 --repo "$REPO" --dir docs_dl --clobber --pattern README.md --pattern RELEASE_NOTES.md --pattern STORE_METADATA.md --pattern ECONOMY_AUDIT.md --pattern SHA256SUMS.txt --pattern update-manifest.json
+          cp docs_dl/README.md docs_dl/RELEASE_NOTES.md docs_dl/STORE_METADATA.md docs_dl/ECONOMY_AUDIT.md docs_dl/SHA256SUMS.txt docs_dl/update-manifest.json .
+          python3 -c "import json; m=json.load(open('update-manifest.json')); assert m['version']=='0.5.2' and m['version_code']==9 and m['sha256']=='aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17'"
+          grep -q 'aa5c6e61880e354ccc74c980513bc3e79453069561ac728852f8c153ad714b17' README.md
+      - name: Commit docs
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md ECONOMY_AUDIT.md SHA256SUMS.txt update-manifest.json
+          git commit -m 'Update v0.5.2 docs and checksums for tall Rift map board'
+          git push origin HEAD:main
