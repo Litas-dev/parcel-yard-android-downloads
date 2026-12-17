@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.5.3 draft)
+# Parcel Yard - Store Metadata (v0.6.0 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.5.3 (versionCode 10)
+- **Version:** 0.6.0 (versionCode 11)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.5.3. The developer name shown on a store listing is configured
+> is part of v0.6.0. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -52,9 +52,11 @@ collisions, loops or dead ends.
   destination categories, with a live board preview before buying or equipping.
 - Separate Skins and Achievements views, readable progress cards and filters
   for all, in-progress and completed achievements.
-- Optional Parcel Yard Radio: 30 licensed lo-fi instrumentals downloaded once
-  from a separate public music repository, then played offline with large
-  mobile controls and independent master, music and effect volume.
+- Optional Parcel Yard Radio: 60 licensed lo-fi instrumentals (43 CC BY 4.0,
+  17 CC0 1.0) downloaded once from a separate public music repository, then
+  played offline with a radio-style tuner deck, station presets, TRACKS / SOUND
+  / LIBRARY tabs, independent volume controls and background playback while the
+  app is open. Music stops when you pause, close the app or swipe the task away.
 - Simple mobile Settings with volume, feedback, help, updates, about and saved
   data sections, plus one central Credits & Licences screen readable offline.
 - No ads, no in-app purchases, no loot boxes, no energy timers, no accounts, no
@@ -74,6 +76,10 @@ A game by Bytes2 Ltd.
 - `REQUEST_INSTALL_PACKAGES`: hand a verified update APK to Android's own
   installer for the direct-download build; Android still asks the user to
   confirm. This permission is not used by a future Google Play build.
+- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`: keep Parcel Yard
+  Radio playing in the background with a media playback foreground service.
+- `POST_NOTIFICATIONS`: shows the ongoing Parcel Yard Radio notification with
+  the current track. No promotional notifications are sent.
 - No storage, location, camera, microphone, contacts or advertising
   permissions.
 - Progress, settings, cosmetics, music and downloaded updates stay in
@@ -83,10 +89,11 @@ A game by Bytes2 Ltd.
 ## Assets and credits
 
 - Application icon and in-game artwork: original Parcel Yard artwork.
-- Music: 30 instrumentals by Purrple Cat (21) and A. Cooper (5) under
-  CC BY 4.0, and HoliznaCC0 (4) under CC0 1.0. Full attribution, source URLs,
-  licence texts, artwork/sound notes and the complete Godot copyright notice
-  appear in the central Credits & Licences screen and in the release notes.
+- Music: 60 lofi instrumentals from the Free Music Archive: 43 tracks under
+  CC BY 4.0 (Purrple Cat 38, A. Cooper 5) and 17 tracks under CC0 1.0
+  (HoliznaCC0). Full attribution, source URLs, licence texts, artwork/sound
+  notes and the complete Godot copyright notice appear in the central Credits &
+  Licences screen and in the release notes. Music pack v1.1.0.
 - Fonts and engine: Barlow under SIL OFL 1.1; Godot 4.8 MIT and bundled
   third-party notices shown in full in Credits & Licences.
 - Branding: Parcel Yard, Bytes2 Ltd, cinematic startup opening, main menu and
