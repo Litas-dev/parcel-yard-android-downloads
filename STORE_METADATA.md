@@ -1,6 +1,6 @@
-# Parcel Yard - Google Play preparation metadata (v0.4.0)
+# Parcel Yard - Google Play preparation metadata (v0.4.1)
 
-Internal preparation document for a future Google Play publication. No Google Play Console account, developer profile or store listing was created or changed during v0.4.0.
+Internal preparation document for a future Google Play publication. No Google Play Console account, developer profile or store listing was created or changed during v0.4.1.
 
 ## Identity
 
@@ -8,8 +8,8 @@ Internal preparation document for a future Google Play publication. No Google Pl
 | --- | --- |
 | Application name | Parcel Yard |
 | Package identifier (unchanged) | `com.parcelyard.game` |
-| Version name | `0.4.0` |
-| Version code | `4` |
+| Version name | `0.4.1` |
+| Version code | `5` |
 | Intended Google Play developer display name | **Bytes2 Ltd** |
 | Company attribution in game | "A game by Bytes2 Ltd" |
 | Splash / About company name | Bytes2 Ltd (exact spelling) |
@@ -24,13 +24,13 @@ The Google Play developer display name is set separately in Google Play Console.
 
 ## Short description (80 characters or fewer)
 
-Sort every parcel. Build your warehouse. 72 conveyor logic puzzles.
+Sort every parcel. Build your warehouse. 108 conveyor logic puzzles.
 
 ## Full description (draft)
 
 Parcel Yard is an offline conveyor-belt logic puzzle game for Android. Rotate belts and switch gates, route coloured parcels to matching chutes, and avoid collisions and dead ends.
 
-- 72 hand-built campaign levels across 9 chapters: Starter Depot, The Busy Warehouse, Night Shift, Sort and Send, Switchyard, Double Dispatch, Precision Depot, Cargo Chaos and Master Dispatcher.
+- 108 hand-built campaign levels across 9 chapters (12 per chapter): Starter Depot, The Busy Warehouse, Night Shift, Sort and Send, Switchyard, Double Dispatch, Precision Depot, Cargo Chaos and Master Dispatcher.
 - Locked belts, one-way lanes, automatic sorters, switch gates and multi-parcel puzzles.
 - Grow your own warehouse: open six working areas, install seven upgrades and raise warehouse reputation as you play.
 - Earn credits from first-time clears, star upgrades, chapter bonuses and achievements. Spend them on practical upgrades and tiered Common, Uncommon, Rare and Prestige cosmetics.

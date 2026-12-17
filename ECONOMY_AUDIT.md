@@ -2,6 +2,8 @@
 
 Internal design and balance report. Values match `src/core/economy.gd`, `src/core/rewards.gd`, `src/core/warehouse.gd` and `src/core/save_manager.gd`.
 
+> **v0.4.1 update:** The campaign now has 108 levels (12 per chapter). The rules, prices, thresholds and v0.3.0 migration below are unchanged. With 108 levels, a full 3-star campaign with all 15 achievements pays 2808 (levels) + 720 (chapters) + 825 (achievements) = 4353 credits, or 4388 with 7 daily first clears, against unchanged sinks of 3410 credits. Campaign XP becomes 2700 (levels) + 540 (chapters) + 375 (achievements) + 75 (five paid area unlocks) = 3690, so finishing the campaign reaches reputation level 10 (2900 XP). Campaign Master and All-Star Dispatcher now require all 108 levels. The v0.4.0 four-profile simulation below was calculated for the old 72-level campaign and is kept as the v0.4.0 baseline. Old saves keep their progress and paid rewards; the 36 new levels pay normal first-clear rewards.
+
 ## 1. Audit of the v0.3.0 economy
 
 The v0.3.0 build had no currency. Cosmetics were unlocked directly by 10 achievements:

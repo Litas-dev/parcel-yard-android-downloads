@@ -1,9 +1,9 @@
 {
   "application_id": "com.parcelyard.game",
-  "version": "0.4.0",
-  "version_code": 4,
+  "version": "0.4.1",
+  "version_code": 5,
   "minimum_supported_version_code": 1,
-  "apk_filename": "ParcelYard-v0.4.0-arm64.apk",
-  "sha256": "d7c2790e28bc99c3316808742c63bc4bf388581c18f5ba3af05fd21ec6612265",
-  "release_page": "https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.4.0"
+  "apk_filename": "ParcelYard-v0.4.1-arm64.apk",
+  "sha256": "c3543e9efb01dfc591801801e3ac15e17586192af6c23d42ea0ca737e58de392",
+  "release_page": "https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.4.1"
 }
