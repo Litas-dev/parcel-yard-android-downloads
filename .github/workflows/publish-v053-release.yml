@@ -63,16 +63,16 @@ jobs:
           for attempt in 1 2 3 4 5 6; do
             gh api "repos/$REPO/releases/tags/v0.5.3" > release.json || true
             if python3 - <<'PY'
-import json
-d = json.load(open('release.json'))
-assets = {a['name']: (a['size'], a.get('digest')) for a in d.get('assets', [])}
-want = {'ParcelYard-v0.5.3-arm64.apk', 'update-manifest.json', 'SHA256SUMS.txt', 'RELEASE_NOTES.md', 'README.md', 'STORE_METADATA.md', 'ECONOMY_AUDIT.md'}
-missing = sorted(n for n in want if n not in assets)
-apk = assets.get('ParcelYard-v0.5.3-arm64.apk')
-ok = not missing and apk == (72142962, 'sha256:08b448d5ca581fc8e56d98d1ee563e3d42197775eae68837828bf6c1cd63a975') and d.get('body', '').find('Large-map delivery performance') >= 0
-print('missing', missing, 'apk', apk, 'ok', ok)
-raise SystemExit(0 if ok else 1)
-PY
+          import json
+          d = json.load(open('release.json'))
+          assets = {a['name']: (a['size'], a.get('digest')) for a in d.get('assets', [])}
+          want = {'ParcelYard-v0.5.3-arm64.apk', 'update-manifest.json', 'SHA256SUMS.txt', 'RELEASE_NOTES.md', 'README.md', 'STORE_METADATA.md', 'ECONOMY_AUDIT.md'}
+          missing = sorted(n for n in want if n not in assets)
+          apk = assets.get('ParcelYard-v0.5.3-arm64.apk')
+          ok = not missing and apk == (72142962, 'sha256:08b448d5ca581fc8e56d98d1ee563e3d42197775eae68837828bf6c1cd63a975') and d.get('body', '').find('Large-map delivery performance') >= 0
+          print('missing', missing, 'apk', apk, 'ok', ok)
+          raise SystemExit(0 if ok else 1)
+          PY
             then
               verified=1
               break
