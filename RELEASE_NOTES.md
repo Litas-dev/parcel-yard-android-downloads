@@ -1,43 +1,49 @@
-# Parcel Yard v0.6.1 - Release Notes
+# Parcel Yard v0.6.2 - Release Notes
 
-**Status:** signed release (versionCode 12, versionName 0.6.1). This release
+**Status:** signed release (versionCode 13, versionName 0.6.2). This release
 fixes the Parcel Yard Radio music pack download stopping in the middle of a
-transfer and adds resume, automatic reconnect and clear paused progress. All
-automated suites pass. Android device-only checks remain **Not verified**
-because no Android device, emulator or ADB was available.
+transfer. It replaces the old download path with a streaming downloader that
+saves bytes as they arrive, recovers from stalls, reconnects automatically and
+resumes with HTTP Range. All automated suites pass. Android device-only checks
+remain **Not verified** because no Android device, emulator or ADB was
+available.
 
 ## Fix: music pack download stops in the middle
 
-Reported problem: the 140.4 MB music pack download stopped around
+Reported problem in v0.6.0: the 140.4 MB music pack download stopped around
 103.6 MB / 140.4 MB, showed `DOWNLOAD PAUSED` with `0%`, and `RETRY DOWNLOAD`
 started again from 0 MB.
 
-Causes and fixes:
+### What changed in v0.6.2
 
-- **Removed the 30-second total HTTP timeout.** The downloader used
-  `HTTPRequest.timeout = 30.0`, which could cancel a large transfer while data
-  was still arriving. Download requests now use no total timeout.
-- **Added a no-data stall detector.** If no bytes arrive for 45 seconds, the
-  current request is cancelled and the retry loop resumes it.
-- **Automatic reconnect and retries.** Interrupted transfers retry up to 4
-  times. While reconnecting, the overlay shows "Connection lost. Reconnecting
-  to continue...".
-- **HTTP Range resume.** Incomplete bytes are kept in a `.part` file. The next
-  request sends `Range: bytes=<saved>-`; a `206 Partial Content` response is
-  appended to the saved file. If a server ignores Range and returns `200`, the
-  full response safely replaces the partial file. `416` is handled cleanly.
-- **RETRY DOWNLOAD resumes.** The saved partial file is no longer deleted at
-  the start of a retry. Progress starts from the saved byte count. Partial data
-  is kept on pause and removed after checksum/archive failures or after a
-  successful install.
-- **Paused progress is clear.** The paused screen keeps the saved MB and shows
-  the real percentage (for example `74%` and `103.6 MB / 140.4 MB`) instead of
-  `0%`. The message says: "Download paused at 74%. Check your connection and
-  tap RETRY DOWNLOAD to continue." Checksum and other permanent failures reset
-  progress to 0.
+- **Streaming `HTTPClient` downloader.** `src/audio/music_downloader.gd` no
+  longer downloads the ZIP with `HTTPRequest` and a temporary segment file. It
+  connects with `HTTPClient`, follows GitHub redirects, and writes response
+  bytes directly to the `.part` file as they arrive. There is no total
+  transfer timeout.
+- **Bytes are saved during the transfer.** Data is flushed to disk every
+  256 KB. If the connection drops or no data arrives for 45 seconds, only the
+  current attempt stops; every byte received stays in the `.part` file.
+- **Automatic reconnect and Range resume.** Up to 4 attempts run automatically.
+  Each retry sends `Range: bytes=<saved bytes>-` and keeps the Range header
+  after redirects. `206 Partial Content` appends from the saved offset; a
+  server `200` response replaces the partial file from 0; `416` is handled
+  safely. `Content-Range` start is checked before appending.
+- **RETRY DOWNLOAD resumes from saved bytes.** The saved `.part` file is kept
+  on pause and no longer deleted at the start of a retry. It is removed only
+  after checksum/archive failures or after a successful install.
+- **Paused progress is clear.** The overlay shows the real saved percentage and
+  MB (for example `74%`, `103.6 MB / 140.4 MB`) with `DOWNLOAD PAUSED`, and says
+  "Download paused at 74%. Check your connection and tap RETRY DOWNLOAD to
+  continue." Permanent checksum/archive failures reset progress to 0.
+- **Why v0.6.1 was replaced.** The first v0.6.1 fix used `HTTPRequest` with no
+  timeout and a stall watchdog that called `cancel_request()`. In Godot 4.8,
+  `cancel_request()` does not emit `request_completed` and deletes the active
+  download segment, so a stalled attempt could wait forever. v0.6.2 removes
+  that path completely.
 
-The old music library remains untouched until the new pack passes its exact
-size, SHA-256, archive listing, per-track SHA-256 and atomic install checks.
+The old music library remains untouched until the new pack passes exact size,
+SHA-256, archive listing, per-track SHA-256 and atomic install checks.
 
 ## Preserved from v0.6.0
 
@@ -57,7 +63,7 @@ size, SHA-256, archive listing, per-track SHA-256 and atomic install checks.
 - All 120 levels, economy, cosmetics, achievements, Daily Depot, Settings,
   startup opening, updater/PackageInstaller and save format v7 are unchanged.
 
-## Automated verification (v0.6.1)
+## Automated verification (v0.6.2)
 
 | Suite | Result |
 | --- | --- |
@@ -71,22 +77,28 @@ size, SHA-256, archive listing, per-track SHA-256 and atomic install checks.
 | Startup suite (`tests/test_startup.tscn`) | PASSED - 216 checks |
 | Performance tests (`tests/test_performance.gd`) | PASSED - 14 checks; headless Rift frame avg 6.9 ms vs 25 ms threshold on this VM |
 
-New/updated tests cover:
+Download checks:
 
-- interrupted download auto-retries and keeps the `.part` file with saved bytes;
-- retry passes the saved offset and resumes instead of restarting at 0;
-- paused overlay shows saved percent/MB, resume message and RETRY / CLOSE;
-- checksum failure clears stale progress and keeps the old library;
-- live check (one-off, not committed): the published 147 MB `music-v1.1.0`
-  pack resumed from a pre-seeded 31,457,280-byte partial file, emitted progress
-  from 21% to 100%, passed SHA-256/archive verification and installed version
-  1.1.0 with 60 tracks.
+- **Unit tests** cover interrupted download auto-retry, kept `.part` file with
+  saved progress, retry resuming from saved offset, paused overlay percentage /
+  MB / message / RETRY button, and checksum failure clearing progress while
+  keeping the old library.
+- **Live fresh download** (one-off, not committed): downloaded the published
+  147,254,879-byte `music-v1.1.0` zip from GitHub through its redirect, passed
+  SHA-256 and archive verification, and installed version 1.1.0 with 60 tracks.
+- **Live Range resume** (one-off, not committed): started from a pre-seeded
+  31,457,280-byte partial file, resumed with HTTP Range and installed all 60
+  tracks with a clean log.
+- **Local stall check** (one-off, not committed): a local test server stopped
+  sending after 300 KB on every request. The downloader aborted each stalled
+  attempt, kept received bytes, and the next Range retry continued from the
+  saved file (300,000 -> 600,000 -> 900,000 -> 1,200,000 bytes).
 
 ## Visual review and screen sizes
 
 The updated download overlay paused state was exercised in the headless UI
 suite at 720x1280 and 720x1599. Exported-build screenshots were not captured
-for v0.6.1. Android device checks remain **Not verified.**
+for v0.6.2. Android device checks remain **Not verified.**
 
 ## Known problems and limitations
 
@@ -95,7 +107,8 @@ for v0.6.1. Android device checks remain **Not verified.**
   switching networks and long screen-off downloads), visual quality, touch
   accuracy, background audio with the foreground service and notification,
   task-swipe stop, OEM battery management, PackageInstaller flows and
-  installing v0.6.1 over v0.6.0 while keeping saves were not run on hardware.
+  installing v0.6.2 over v0.6.1/v0.6.0 while keeping saves were not run on
+  hardware.
 - **Notification controls:** the ongoing radio notification shows the current
   track and opens the app, but has no play/pause buttons inside it yet.
 - **Background playback depends on Android:** real-device behaviour,
@@ -103,24 +116,23 @@ for v0.6.1. Android device checks remain **Not verified.**
 - **Performance frame-time check:** headless Rift frame average measured
   6.9 ms against 25 ms on this shared VM. Real-device frame rate is **Not
   verified.**
-- **Live download test:** the live Range-resume check ran on the build VM
-  against the published GitHub music release. Interrupted mobile-network
-  behaviour was tested with a mock transport and is not yet verified on a
+- **Live download tests:** the live Range-resume and stall checks ran on the
+  build VM. Interrupted mobile-network behaviour is not yet verified on a
   phone.
 
 ## Release metadata
 
-- versionName: `0.6.1`, versionCode: `12` (v0.6.0 was 11, v0.5.3 was 10)
+- versionName: `0.6.2`, versionCode: `13` (v0.6.1 was 12, v0.6.0 was 11)
 - Package: `com.parcelyard.game`, ARM64 (`arm64-v8a`), minSdk 24, targetSdk 36
-- APK: `ParcelYard-v0.6.1-arm64.apk`
-- Size: 72,160,962 bytes (~68.82 MiB)
-- SHA-256: `d5d04d6f38cbc5836bb656c2694ef0f58ab2a4ff0530974a9de718f3933c09e2`
+- APK: `ParcelYard-v0.6.2-arm64.apk`
+- Size: 72,164,962 bytes (~68.82 MiB)
+- SHA-256: `8d2106c254876ee9e260db8b56af648a03f7be66272dc54ab6b7fe86389fcff6`
 - Signing certificate SHA-256:
   `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17`
   (same original release certificate as earlier releases; APK Signature Scheme
   v2 valid, zip integrity clean, APK signing verified with `apksigner`)
-- Manifest verified with `aapt2`: package `com.parcelyard.game`, versionCode 12,
-  versionName 0.6.1, native-code `arm64-v8a`, service
+- Manifest verified with `aapt2`: package `com.parcelyard.game`, versionCode 13,
+  versionName 0.6.2, native-code `arm64-v8a`, service
   `com.parcelyard.game.RadioPlaybackService` with `stopWithTask=true`,
   `foregroundServiceType=mediaPlayback`, and permissions INTERNET, VIBRATE,
   REQUEST_INSTALL_PACKAGES, FOREGROUND_SERVICE,
