@@ -1,0 +1,106 @@
+name: Publish Parcel Yard v0.6.2
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v062-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download staged assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          fetch_tmp() {
+            local page="$1" out="$2" name="$3"
+            local url
+            url=$(curl -sS -L "$page" | grep -oE "https://tmpfiles.org/dl/[^\"' ]+/${name}" | head -n 1)
+            test -n "$url"
+            echo "Downloading $name"
+            curl -fL --retry 5 --retry-delay 3 --max-time 600 -o "$out" "$url"
+          }
+          fetch_tmp "https://tmpfiles.org/wGACG6N6CG3I/parcelyard-v0.6.2-arm64.apk" "assets/ParcelYard-v0.6.2-arm64.apk" "parcelyard-v0.6.2-arm64.apk"
+          fetch_tmp "https://tmpfiles.org/w6ADGYNTCs1w/parcelyard-readme-v062.md" "assets/README.md" "parcelyard-readme-v062.md"
+          fetch_tmp "https://tmpfiles.org/wcA6GHNsCku4/parcelyard-release-notes-v062.md" "assets/RELEASE_NOTES.md" "parcelyard-release-notes-v062.md"
+          fetch_tmp "https://tmpfiles.org/wQAUGCNqCP9g/parcelyard-store-metadata-v062.md" "assets/STORE_METADATA.md" "parcelyard-store-metadata-v062.md"
+          fetch_tmp "https://tmpfiles.org/wJA8GYNECszl/parcelyard-update-manifest-v062.json" "assets/update-manifest.json" "parcelyard-update-manifest-v062.json"
+          fetch_tmp "https://tmpfiles.org/wjANG9NPCfR3/parcelyard-sha256sums-v062.txt" "assets/SHA256SUMS.txt" "parcelyard-sha256sums-v062.txt"
+          fetch_tmp "https://tmpfiles.org/w5AMGQNuCrIj/parcelyard-economy-audit-v062.md" "assets/ECONOMY_AUDIT.md" "parcelyard-economy-audit-v062.md"
+      - name: Verify staged assets
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s assets/ParcelYard-v0.6.2-arm64.apk)" = "72164962"
+          cat <<'SUMS' | sha256sum -c -
+          8d2106c254876ee9e260db8b56af648a03f7be66272dc54ab6b7fe86389fcff6  assets/ParcelYard-v0.6.2-arm64.apk
+          14701777d0b113fc87baf548de0324084b15ed4fe9b896d744956056d1cf5859  assets/README.md
+          0961ca2e517ce4c4ed9dbac99c7e410518ce009701e9560c595c9524d8b2c123  assets/RELEASE_NOTES.md
+          48f926ff0d1bf1b8f4318b820aca7d99304738a0d84c6f1f172670962369c4a7  assets/STORE_METADATA.md
+          1c0287a13faf49da4a13157407a6caef7101b0013dfb31cdb11de49d4224462e  assets/update-manifest.json
+          200a9f7304e89727d19d12391756868329dee8b2c5ade302e1d9becada750aa0  assets/SHA256SUMS.txt
+          6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e  assets/ECONOMY_AUDIT.md
+          SUMS
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          gh release create v0.6.2 --repo "$REPO" --target main --title "Parcel Yard v0.6.2 - Reliable Music Download with Resume" --notes-file assets/RELEASE_NOTES.md --latest || gh release edit v0.6.2 --repo "$REPO" --title "Parcel Yard v0.6.2 - Reliable Music Download with Resume" --notes-file assets/RELEASE_NOTES.md || true
+          for f in assets/ParcelYard-v0.6.2-arm64.apk assets/README.md assets/RELEASE_NOTES.md assets/STORE_METADATA.md assets/update-manifest.json assets/SHA256SUMS.txt assets/ECONOMY_AUDIT.md; do
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              if gh release upload v0.6.2 --repo "$REPO" "$f" --clobber; then ok=1; break; fi
+              sleep 15
+            done
+            echo "$(basename "$f") upload_ok=$ok"
+          done
+          gh release edit v0.6.2 --repo "$REPO" --latest || true
+      - name: Sync root docs
+        run: |
+          set -euo pipefail
+          cp assets/README.md README.md
+          cp assets/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp assets/STORE_METADATA.md STORE_METADATA.md
+          cp assets/update-manifest.json update-manifest.json
+          cp assets/SHA256SUMS.txt SHA256SUMS.txt
+          cp assets/ECONOMY_AUDIT.md ECONOMY_AUDIT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md
+          git commit -m "Release Parcel Yard v0.6.2 resources" || true
+          git pull --rebase origin main || true
+          git push
+      - name: Verify release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/releases/tags/v0.6.2" > release.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('release.json'))
+          exp = {
+            'ParcelYard-v0.6.2-arm64.apk': (72164962, 'sha256:8d2106c254876ee9e260db8b56af648a03f7be66272dc54ab6b7fe86389fcff6'),
+            'README.md': (5816, 'sha256:14701777d0b113fc87baf548de0324084b15ed4fe9b896d744956056d1cf5859'),
+            'RELEASE_NOTES.md': (7897, 'sha256:0961ca2e517ce4c4ed9dbac99c7e410518ce009701e9560c595c9524d8b2c123'),
+            'STORE_METADATA.md': (5832, 'sha256:48f926ff0d1bf1b8f4318b820aca7d99304738a0d84c6f1f172670962369c4a7'),
+            'update-manifest.json': (358, 'sha256:1c0287a13faf49da4a13157407a6caef7101b0013dfb31cdb11de49d4224462e'),
+            'SHA256SUMS.txt': (94, 'sha256:200a9f7304e89727d19d12391756868329dee8b2c5ade302e1d9becada750aa0'),
+            'ECONOMY_AUDIT.md': (8543, 'sha256:6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e'),
+          }
+          a = {x['name']: (x['size'], x.get('digest')) for x in d.get('assets', [])}
+          print({k: a.get(k) for k in exp})
+          assert d.get('tag_name') == 'v0.6.2' and len(a) == 7
+          for k, v in exp.items():
+              assert a.get(k) == v, (k, a.get(k))
+          print('RELEASE VERIFIED')
+          PY
