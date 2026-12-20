@@ -22,13 +22,20 @@ jobs:
           set -euo pipefail
           rm -rf stage
           mkdir -p stage
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/ParcelYard-v0.6.4-arm64.apk" "https://tmpfiles.org/dl/wIAcs2pWpBHO/parcelyard-v0.6.4-arm64.apk"
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/README.md" "https://tmpfiles.org/dl/wWAFsmpPp8dz/readme.md"
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/RELEASE_NOTES.md" "https://tmpfiles.org/dl/wiALsEpfp3JL/release_notes.md"
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/STORE_METADATA.md" "https://tmpfiles.org/dl/wSAWsxpqpUWV/store_metadata.md"
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/update-manifest.json" "https://tmpfiles.org/dl/w7A4shp7pH0Y/update-manifest.json"
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/SHA256SUMS.txt" "https://tmpfiles.org/dl/wXA6sbpPp07F/sha256sums.txt"
-          curl -fsSL --retry 4 --retry-delay 5 -o "stage/ECONOMY_AUDIT.md" "https://tmpfiles.org/dl/wBA1sfpzpWtz/economy_audit.md"
+          dl() {
+            page="$1"
+            out="$2"
+            link=$(curl -fsSL --retry 4 --retry-delay 5 "$page" | grep -oE 'https://tmpfiles\.org/dl/[^"]+' | head -1)
+            test -n "$link"
+            curl -fsSL --retry 4 --retry-delay 5 -o "$out" "$link"
+          }
+          dl "https://tmpfiles.org/wIAcs2pWpBHO/parcelyard-v0.6.4-arm64.apk" "stage/ParcelYard-v0.6.4-arm64.apk"
+          dl "https://tmpfiles.org/wWAFsmpPp8dz/readme.md" "stage/README.md"
+          dl "https://tmpfiles.org/wiALsEpfp3JL/release_notes.md" "stage/RELEASE_NOTES.md"
+          dl "https://tmpfiles.org/wSAWsxpqpUWV/store_metadata.md" "stage/STORE_METADATA.md"
+          dl "https://tmpfiles.org/w7A4shp7pH0Y/update-manifest.json" "stage/update-manifest.json"
+          dl "https://tmpfiles.org/wXA6sbpPp07F/sha256sums.txt" "stage/SHA256SUMS.txt"
+          dl "https://tmpfiles.org/wBA1sfpzpWtz/economy_audit.md" "stage/ECONOMY_AUDIT.md"
           printf '%s\n' \
             "70b240aad9b5f9a3ef4fff6384cfe3bfa6c74e75a132ac6256db8f0d03bb24a5  stage/ParcelYard-v0.6.4-arm64.apk" \
             "463e9d0cc7e9c9ab39ae4f7043cbb50dc7a2bb07449842dfc84939b83bccd50b  stage/README.md" \
