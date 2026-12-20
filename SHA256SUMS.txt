@@ -1,1 +1,1 @@
-70b240aad9b5f9a3ef4fff6384cfe3bfa6c74e75a132ac6256db8f0d03bb24a5  ParcelYard-v0.6.4-arm64.apk
+05655c79dcdd09c726e1ad2a92020add166c72dbc654f4189a27e793efbb8cf4  ParcelYard-v0.6.5-arm64.apk

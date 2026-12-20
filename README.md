@@ -3,88 +3,92 @@
 Public download and release-notes repository for **Parcel Yard**, the offline
 conveyor-belt logic puzzle by **Bytes2 Ltd**. No ads, no accounts, no tracking.
 
-- **Latest release:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/latest (v0.6.4)
-- **v0.6.4 release page:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.6.4
-- **Direct APK download (v0.6.4):** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.4/ParcelYard-v0.6.4-arm64.apk
-- **Update manifest:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.4/update-manifest.json
-- **Checksums:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.4/SHA256SUMS.txt
-- **Release notes:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.4/RELEASE_NOTES.md
+- **Latest release:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/latest (v0.6.5)
+- **v0.6.5 release page:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.6.5
+- **Direct APK download (v0.6.5):** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.5/ParcelYard-v0.6.5-arm64.apk
+- **Update manifest:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.5/update-manifest.json
+- **Checksums:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.5/SHA256SUMS.txt
+- **Release notes:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.5/RELEASE_NOTES.md
 
-## Current release file details (v0.6.4)
+## Current release file details (v0.6.5)
 
 | Field | Value |
 | --- | --- |
-| File | `ParcelYard-v0.6.4-arm64.apk` |
-| Size | 72,161,238 bytes (~68.82 MiB) |
-| Version | `0.6.4` (versionCode 15) |
+| File | `ParcelYard-v0.6.5-arm64.apk` |
+| Size | 72,161,318 bytes (~68.82 MiB) |
+| Version | `0.6.5` (versionCode 16) |
 | Package | `com.parcelyard.game` |
 | Architecture | ARM64 (`arm64-v8a`) |
 | Android | Android 7.0+ (minSdk 24, targetSdk 36) |
-| SHA-256 | `70b240aad9b5f9a3ef4fff6384cfe3bfa6c74e75a132ac6256db8f0d03bb24a5` |
+| SHA-256 | `05655c79dcdd09c726e1ad2a92020add166c72dbc654f4189a27e793efbb8cf4` |
 | Signing certificate SHA-256 | `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17` |
 
-The APK is signed with the same original release certificate as v0.6.3, v0.6.2,
-v0.6.1, v0.6.0, v0.5.3, v0.5.2, v0.5.1 and earlier releases, so it installs as
-an in-place update. Package `com.parcelyard.game`, versionName `0.6.4`,
-versionCode `15`, ARM64-only ABI, minSdk 24 and targetSdk 36 were verified with
-`aapt2` and `apksigner` (v2 signature valid, zip integrity clean).
+The APK is signed with the same original release certificate as v0.6.4,
+v0.6.3, v0.6.2, v0.6.1, v0.6.0, v0.5.3, v0.5.2, v0.5.1 and earlier releases, so
+it installs as an in-place update. Package `com.parcelyard.game`, versionName
+`0.6.5`, versionCode `16`, ARM64-only ABI, minSdk 24 and targetSdk 36 were
+verified with `aapt2` and `apksigner` (v2 signature valid, zip integrity clean).
 
 ## Install
 
-1. Download `ParcelYard-v0.6.4-arm64.apk` from the release page.
+1. Download `ParcelYard-v0.6.5-arm64.apk` from the release page.
 2. On Android, allow installation from the browser/file manager when prompted.
-3. Install over v0.6.3, v0.6.2, v0.6.1, v0.6.0, v0.5.3, v0.5.2 or v0.5.1 to keep
-   saves, Radio preferences and any already installed music pack.
+3. Install over v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6.0, v0.5.3, v0.5.2 or
+   v0.5.1 to keep saves, Radio preferences and any already installed music pack.
 
 ```text
-adb install -r ParcelYard-v0.6.4-arm64.apk
+adb install -r ParcelYard-v0.6.5-arm64.apk
 ```
 
-## Built-in updater (v0.6.4)
+## Built-in updater (v0.6.5)
 
 The app checks `update-manifest.json` / GitHub releases. If a newer versionCode
 exists, it downloads the APK, verifies size/SHA-256/package/signature and
-launches Android PackageInstaller. The v0.6.4 manifest points at `v0.6.4` with
-versionCode 15. Update installation was covered by the automated suite, but was
-not exercised on a physical Android device for v0.6.4.
+launches Android PackageInstaller. The v0.6.5 manifest points at `v0.6.5` with
+versionCode 16.
 
-## What is new in v0.6.4
+**Important:** v0.6.4 and older have an Android 13 signature-check bug that
+makes the in-app install fail after the download. Install v0.6.5 manually once
+from this release page. After that, in-app updates use the fixed code. Update
+installation was covered by the automated suite and dex inspection, but was
+not exercised on a physical Android device for v0.6.5.
 
-- **X placeholder cards removed.** The ROTATIONS, MOVE LIMIT and BEST cards and
-  the `TARGET X` header line are gone from the gameplay HUD. No X placeholders
-  show during play, and the board gets the freed space.
-- **Real scores after completion.** The completion card still shows real
-  rotations, target, moves and best score. Level-select tiles show the real
-  target number again.
-- **Unchanged:** all compact Rift Terminal maps (levels 109-120, 8x8 up to
-  10x10, no camera), all 120 levels, all game logic, Daily Depot,
+## What is new in v0.6.5
+
+- **In-app update install fixed.** The updater now requests both
+  `GET_SIGNING_CERTIFICATES` and `GET_SIGNATURES` and falls back to the legacy
+  `signatures` field when Android 13 returns a null `signingInfo`. This stops
+  the false signature mismatch that blocked installation after download.
+- **Hardened install session.** Sets the user install reason, requires the
+  normal confirmation, marks the source as a downloaded file on Android 13+,
+  and reports a clear error if the confirmation dialog cannot open.
+- **Success result trusted.** A native `installed` result is accepted even if
+  the old process still reports the old version code until restart.
+- **Unchanged:** gameplay HUD without X placeholder cards, compact Rift
+  Terminal maps (levels 109-120), all 120 levels, game logic, Daily Depot,
   economy/cosmetics/achievements, 60-track Parcel Yard Radio with background
-  playback, reliable music-pack downloader, updater and saves.
+  playback, reliable music-pack downloader and saves.
 
-## Verification summary (v0.6.4)
+## Verification summary (v0.6.5)
 
 - Python level tool: 120/120 valid, 138,152 validator search nodes; core 3,622;
-  UI 692 (720x1280) + 692 (720x1599); UX 478; music 500; update 194; startup
+  UI 692 (720x1280) + 692 (720x1599); UX 478; music 500; update 195; startup
   216; performance 13/13 - all passed.
-- Performance: 13/13 checks pass; compact 10x10 Rift setup 8.9 ms, headless
-  Rift frame average 6.8 ms against the 25 ms threshold on this shared VM.
-- Layout: the largest 10x10 Rift board and its HUD fit at 360x800, 390x844,
-  412x915, 720x1280 and 720x1599 with no clipping or HUD overlap.
-- APK: `aapt2`, `apksigner` and zip integrity checks passed; embedded
-  `levels.json` matches the regenerated source file.
-- **Not verified on Android hardware:** no device, emulator or ADB was
-  available. Device-only visual, touch, performance, audio, background service,
-  installer and install-over-v0.6.3 checks are listed in `RELEASE_NOTES.md`.
+- Performance: 13/13 checks pass; headless Rift frame average 6.8 ms against
+  the 25 ms threshold on this shared VM.
+- APK: v2 signature valid with the same certificate, versionName 0.6.5,
+  versionCode 16, minSdk 24, targetSdk 36, arm64-v8a, zip clean, embedded
+  `levels.json` matches source. Dex inspection confirms the combined signature
+  flags and hardened session calls are in the built APK.
+- Android device checks remain **Not verified** (no phone, emulator or ADB).
 
-## Documents
+## Files in this repository
 
-- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) - full v0.6.4 changes, verification and
-  device-test checklist.
-- [`update-manifest.json`](update-manifest.json) - machine-readable latest
-  release metadata for the built-in updater.
-- [`SHA256SUMS.txt`](SHA256SUMS.txt) - APK checksum.
-- [`STORE_METADATA.md`](STORE_METADATA.md) - store listing draft.
-- [`ECONOMY_AUDIT.md`](ECONOMY_AUDIT.md) - economy audit (unchanged).
-
-Private source and signing keys are kept separate from this public distribution
-repository.
+- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) - full v0.6.5 changes, verification and
+  known limitations.
+- [`STORE_METADATA.md`](STORE_METADATA.md) - listing copy for a future store
+  release.
+- [`ECONOMY_AUDIT.md`](ECONOMY_AUDIT.md) - reward economy audit.
+- [`update-manifest.json`](update-manifest.json) - machine-readable update
+  manifest used by the app.
+- [`SHA256SUMS.txt`](SHA256SUMS.txt) - checksum for the release APK.

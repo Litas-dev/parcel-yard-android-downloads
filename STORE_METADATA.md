@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.6.4 draft)
+# Parcel Yard - Store Metadata (v0.6.5 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.6.4 (versionCode 15)
+- **Version:** 0.6.5 (versionCode 16)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.6.4. The developer name shown on a store listing is configured
+> is part of v0.6.5. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
