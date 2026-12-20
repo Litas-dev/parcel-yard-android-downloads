@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.6.3 draft)
+# Parcel Yard - Store Metadata (v0.6.4 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.6.3 (versionCode 14)
+- **Version:** 0.6.4 (versionCode 15)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.6.3. The developer name shown on a store listing is configured
+> is part of v0.6.4. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -42,7 +42,8 @@ collisions, loops or dead ends.
 - Compact screen-fit Rift Terminal boards with real linked energy portals,
   gates, sorters, one-way lanes, locked belts and multi-parcel puzzles, plus
   Godot-native portal, gate, conveyor and particle effects. Move counts stay
-  hidden as X during play and are revealed when a map is finished. Startup
+  stay hidden during play (no move-count cards in the HUD) and are shown on
+  the completion card when a map is finished. Startup
   opens with a cinematic animated
   nighttime parcel terminal: layered artwork, parallax drift, blue/amber local
   lighting, dust/sparks/ambient particles, animated conveyor chevrons and a
