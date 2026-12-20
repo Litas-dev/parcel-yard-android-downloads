@@ -1,0 +1,83 @@
+name: Publish v0.6.4
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v064-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify staged assets
+        run: |
+          set -euo pipefail
+          rm -rf stage
+          mkdir -p stage
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/ParcelYard-v0.6.4-arm64.apk" "https://tmpfiles.org/dl/wIAcs2pWpBHO/parcelyard-v0.6.4-arm64.apk"
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/README.md" "https://tmpfiles.org/dl/wWAFsmpPp8dz/readme.md"
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/RELEASE_NOTES.md" "https://tmpfiles.org/dl/wiALsEpfp3JL/release_notes.md"
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/STORE_METADATA.md" "https://tmpfiles.org/dl/wSAWsxpqpUWV/store_metadata.md"
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/update-manifest.json" "https://tmpfiles.org/dl/w7A4shp7pH0Y/update-manifest.json"
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/SHA256SUMS.txt" "https://tmpfiles.org/dl/wXA6sbpPp07F/sha256sums.txt"
+          curl -fsSL --retry 4 --retry-delay 5 -o "stage/ECONOMY_AUDIT.md" "https://tmpfiles.org/dl/wBA1sfpzpWtz/economy_audit.md"
+          printf '%s\n' \
+            "70b240aad9b5f9a3ef4fff6384cfe3bfa6c74e75a132ac6256db8f0d03bb24a5  stage/ParcelYard-v0.6.4-arm64.apk" \
+            "463e9d0cc7e9c9ab39ae4f7043cbb50dc7a2bb07449842dfc84939b83bccd50b  stage/README.md" \
+            "4092190b4a5f364f6eb211c5b3ba008f78b5dfe05c6f5cc5922d44ca7cce655f  stage/RELEASE_NOTES.md" \
+            "fa428e0921c9f23a1811605f3e9e8f6c0ed046cd0afddb1b4006a31aef6b35fc  stage/STORE_METADATA.md" \
+            "84582789b8c2006aec3c095fe8879efc35ea0f5447560d45495113cf1eae2f33  stage/update-manifest.json" \
+            "44a50374a529aa520634c7c18ee3b597860da4b5faa746407f5fc82517c04418  stage/SHA256SUMS.txt" \
+            "6c1b0713c83036f8964381d5a3c583eacbb749de6e97bd5a2ce331112ca9ad9e  stage/ECONOMY_AUDIT.md" \
+            | sha256sum -c -
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.6.4 >/dev/null 2>&1; then
+            gh release edit v0.6.4 --latest --title "Parcel Yard v0.6.4" --notes-file stage/RELEASE_NOTES.md
+            gh release upload v0.6.4 stage/ParcelYard-v0.6.4-arm64.apk stage/README.md stage/RELEASE_NOTES.md stage/STORE_METADATA.md stage/update-manifest.json stage/SHA256SUMS.txt stage/ECONOMY_AUDIT.md --clobber
+          else
+            gh release create v0.6.4 --latest --title "Parcel Yard v0.6.4" --notes-file stage/RELEASE_NOTES.md stage/ParcelYard-v0.6.4-arm64.apk stage/README.md stage/RELEASE_NOTES.md stage/STORE_METADATA.md stage/update-manifest.json stage/SHA256SUMS.txt stage/ECONOMY_AUDIT.md
+          fi
+      - name: Sync root docs
+        run: |
+          set -euo pipefail
+          cp stage/README.md README.md
+          cp stage/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp stage/STORE_METADATA.md STORE_METADATA.md
+          cp stage/update-manifest.json update-manifest.json
+          cp stage/SHA256SUMS.txt SHA256SUMS.txt
+          cp stage/ECONOMY_AUDIT.md ECONOMY_AUDIT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md
+          git commit -m "Sync v0.6.4 docs" || true
+          git push
+      - name: Verify release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf verify
+          mkdir -p verify
+          cd verify
+          gh release download v0.6.4 --pattern "*" --dir .
+          ls -l
+          gh release view v0.6.4 --json tagName,isLatest,url,assets
+          test -f ParcelYard-v0.6.4-arm64.apk
+          test -f README.md
+          test -f RELEASE_NOTES.md
+          test -f STORE_METADATA.md
+          test -f update-manifest.json
+          test -f SHA256SUMS.txt
+          test -f ECONOMY_AUDIT.md
