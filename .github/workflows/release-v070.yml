@@ -1,0 +1,62 @@
+name: Publish v0.7.0
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-v070.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download release files
+        run: |
+          set -euo pipefail
+          mkdir -p dl
+          fetch() {
+            page="$1"; out="$2"
+            html=$(curl -fsSL -A "Mozilla/5.0" "$page")
+            url=$(printf '%s' "$html" | grep -oE 'https://tmpfiles.org/dl/[^" ]+' | head -1)
+            test -n "$url"
+            curl -fsSL -A "Mozilla/5.0" -o "$out" "$url"
+          }
+          fetch "https://tmpfiles.org/wQA2hyACqL2T/parcelyard-v0.7.0-arm64.apk" "dl/ParcelYard-v0.7.0-arm64.apk"
+          fetch "https://tmpfiles.org/wpAshfATqIBo/readme.md" "dl/README.md"
+          fetch "https://tmpfiles.org/wlAxhJAPqpkv/release_notes.md" "dl/RELEASE_NOTES.md"
+          fetch "https://tmpfiles.org/wNA0hEAEq34f/store_metadata.md" "dl/STORE_METADATA.md"
+          fetch "https://tmpfiles.org/wFARh5A7qLmm/update-manifest.json" "dl/update-manifest.json"
+          fetch "https://tmpfiles.org/wsADh5AXqhPY/sha256sums.txt" "dl/SHA256SUMS.txt"
+          fetch "https://tmpfiles.org/wWAWhiA2qJqO/economy_audit.md" "dl/ECONOMY_AUDIT.md"
+          test "$(stat -c%s dl/ParcelYard-v0.7.0-arm64.apk)" -eq 72176495
+          echo "2f56c522ff22bd5f8b778b59ffb7cf2a20eeacfd088af71f9dba3bdf999a3d45  dl/ParcelYard-v0.7.0-arm64.apk" | sha256sum -c -
+          head -1 dl/README.md
+          python3 -m json.tool dl/update-manifest.json >/dev/null
+      - name: Sync root docs
+        run: |
+          set -euo pipefail
+          cp dl/README.md README.md
+          cp dl/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp dl/STORE_METADATA.md STORE_METADATA.md
+          cp dl/update-manifest.json update-manifest.json
+          cp dl/SHA256SUMS.txt SHA256SUMS.txt
+          cp dl/ECONOMY_AUDIT.md ECONOMY_AUDIT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Docs: Parcel Yard v0.7.0"
+            git push origin HEAD:main
+          fi
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create v0.7.0 --latest --verify-tag=false --title "Parcel Yard v0.7.0" --notes-file RELEASE_NOTES.md \
+            dl/ParcelYard-v0.7.0-arm64.apk dl/README.md dl/RELEASE_NOTES.md dl/STORE_METADATA.md dl/update-manifest.json dl/SHA256SUMS.txt dl/ECONOMY_AUDIT.md
