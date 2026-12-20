@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.6.5 draft)
+# Parcel Yard - Store Metadata (v0.7.0 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.6.5 (versionCode 16)
+- **Version:** 0.7.0 (versionCode 17)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.6.5. The developer name shown on a store listing is configured
+> is part of v0.7.0. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -50,7 +50,14 @@ collisions, loops or dead ends.
   glowing loading bar with genuine threaded progress. The official Bytes2 Ltd
   wordmark and Parcel Yard title are rendered by Godot, and installed Parcel
   Yard Radio music starts during the opening before the main menu.
-- Optional Daily Depot puzzle with deterministic daily rewards.
+- Optional Daily Depot puzzle with deterministic daily rewards and an optional
+  local reminder at 09:00 device time (off by default, no server or tracking).
+- Bonus goals on every map (No Undo, No Hints, On Target) with a small credit
+  reward, plus a Zone Perfect goal for 3 stars on all 12 maps in a zone.
+- Hints and previews mark a run as assisted (maximum 2 stars), so 3 stars are
+  earned with clean solves.
+- Accessibility options: color-blind symbols on parcels and chutes, reduced
+  motion (no confetti, drifting background or splash motion) and larger text.
 - Earn credits from first clears, star upgrades, chapter bonuses and
   achievements. Unlock 16 cosmetics across conveyor, parcel, board theme and
   destination categories, with a live board preview before buying or equipping.
@@ -83,7 +90,10 @@ A game by Bytes2 Ltd.
 - `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`: keep Parcel Yard
   Radio playing in the background with a media playback foreground service.
 - `POST_NOTIFICATIONS`: shows the ongoing Parcel Yard Radio notification with
-  the current track. No promotional notifications are sent.
+  the current track, and the optional once-daily Daily Depot reminder when the
+  player turns it on. No promotional notifications are sent.
+- `RECEIVE_BOOT_COMPLETED`: reschedules the optional daily reminder after a
+  device restart, only if the player enabled it. No data leaves the device.
 - No storage, location, camera, microphone, contacts or advertising
   permissions.
 - Progress, settings, cosmetics, music and downloaded updates stay in
