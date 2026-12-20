@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.7.1 draft)
+# Parcel Yard - Store Metadata (v0.8.0 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.7.1 (versionCode 18)
+- **Version:** 0.8.0 (versionCode 20)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.7.1. The developer name shown on a store listing is configured
+> is part of v0.8.0. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -50,17 +50,30 @@ collisions, loops or dead ends.
   glowing loading bar with genuine threaded progress. The official Bytes2 Ltd
   wordmark and Parcel Yard title are rendered by Godot, and installed Parcel
   Yard Radio music starts during the opening before the main menu.
-- Optional Daily Depot puzzle with deterministic daily rewards and an optional
-  local reminder at 09:00 device time (off by default, no server or tracking).
+- Optional Daily Depot puzzle with a deterministic generator on 86 maps,
+  three medals per Daily (Delivered, Clean Delivery, Sharp Run), milestone
+  stamps, a 7-day archive, best-streak tracking and an optional local reminder
+  at 09:00 device time that opens Daily Depot directly (off by default, no
+  server or tracking).
+- 12 fixed Challenges on real campaign levels with extra rules (No Undo, No
+  Hints, Perfect Run). Each unlocks when its campaign level is completed and
+  pays 10 credits for the first clear.
+- Campaign Complete hub after level 120, plus 8 Mastery remixes with Perfect
+  Run rules (no undo, reset, hint or preview) and a 25-credit first-clear reward.
+- Share results as plain text with puzzle codes from any completion card or the
+  Daily Depot hub through the Android share sheet, with clipboard fallback.
+  Enter codes to open campaign levels, challenges, dated Daily puzzles and
+  Mastery remixes. No accounts and no tracking.
 - Bonus goals on every map (No Undo, No Hints, On Target) with a small credit
   reward, plus a Zone Perfect goal for 3 stars on all 12 maps in a zone.
 - Hints and previews mark a run as assisted (maximum 2 stars), so 3 stars are
   earned with clean solves.
 - Accessibility options: color-blind symbols on parcels and chutes, reduced
   motion (no confetti, drifting background or splash motion) and larger text.
-- Earn credits from first clears, star upgrades, chapter bonuses and
-  achievements. Unlock 16 cosmetics across conveyor, parcel, board theme and
-  destination categories, with a live board preview before buying or equipping.
+- Earn credits from first clears, star upgrades, chapter bonuses,
+  achievements, first challenge clears and first Mastery clears. Unlock 19
+  cosmetics across conveyor, parcel, board theme, destination and stamp
+  categories, with a live board preview before buying or equipping.
 - Separate Skins and Achievements views, readable progress cards and filters
   for all, in-progress and completed achievements.
 - Optional Parcel Yard Radio: 60 licensed lo-fi instrumentals (43 CC BY 4.0,

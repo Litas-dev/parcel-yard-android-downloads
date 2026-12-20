@@ -7,6 +7,20 @@
 > **v7** (backup `.v6.bak`); the numbers below describe the v0.4.2 baseline
 > economy and remain valid for levels 1-108.
 
+> **v0.8.0 note:** Completion stamps (`src/core/rewards.gd`) add one free
+> stamp (Amber Stamp) and two paid stamp cosmetics: Airmail Stamp (360 credits)
+> and Night Stamp (390 credits). The shop now has 19 cosmetics across five
+> categories for 2,910 credits total. Eight Mastery remixes add an optional
+> one-time reward of 25 credits each (200 credits total); replays pay 0. Daily
+> awards and milestone stamps are cosmetic only. Existing campaign, star,
+> chapter, achievement and Daily credit rates are unchanged.
+
+> **v0.7.2 note:** Fixed challenges (`src/core/challenges.gd`) add an
+> optional one-time reward of **10 credits per challenge** (12 challenges,
+> **120 credits** in total). Only the first clear pays; replays pay 0. These
+> rewards do not change campaign, star, chapter, achievement or Daily Depot
+> rates, and the automated economy profiles below do not include them.
+
 Internal design and balance report. Values match `src/core/economy.gd`,
 `src/core/rewards.gd` and `src/core/save_manager.gd`.
 
@@ -36,15 +50,14 @@ Internal design and balance report. Values match `src/core/economy.gd`,
 | Chapter completion, chapters 4-6 | 40 | Once per chapter |
 | Chapter completion, chapters 7-9 | 50 | Once per chapter |
 | First Daily Depot clear per calendar day | 5 | Once per day |
-| Level bonus goals (No Undo, No Hints, On Target) | 1 | Paid once when all three goals are done on a level (v0.7.0) |
-| Zone Perfect goal (all 12 maps at 3 stars) | 10 | Paid once per zone (v0.7.0) |
+| First clear of a fixed Challenge | 10 | Once per challenge (12 challenges, 120 total) |
 | Achievement rewards | 10-150 per achievement (635 total) | Paid once when first unlocked |
 
 A full 3-star campaign with all 15 achievements earns 1512 (levels) + 360
 (chapters) + 635 (achievements) = 2507 credits before optional Daily Depot
-rewards. With v0.7.0 bonus goals, an all-goals 3-star campaign adds 120
-(level goals) + 100 (ten Zone Perfect goals) = 2727 credits; a 7-day
-completionist run adds 35 daily credits, for 2762.
+and Challenge rewards. A 7-day completionist run adds 35 daily credits, for
+2542. Clearing all 12 fixed challenges adds up to 120 more optional credits
+(10 each, first clear only), for 2662.
 
 ## 3. Achievements (15 total, 635 credits)
 
@@ -104,7 +117,7 @@ owned/equipped state.
 ## 5. Pacing targets and player simulation
 
 Design targets for a new save (owned cosmetics after N campaign levels):
-5 levels: 4-5, 10: 5-6, 24: 7-9, 48: 9-12, 72: 11-13, 108: full collection
+5 levels: 4-5, 10: 5-6, 24: 7-8, 48: 9-11, 72: 11-13, 108: full collection
 for a skilled completionist. These are balance targets, not hard unlock rules.
 
 The automated simulation uses the real `SaveManager` rules with a greedy
@@ -116,7 +129,7 @@ achievement items). Daily Depot is included for the completionist profile.
 | Casual (1-star clears, hints/undo used) | 4 / 4 / 5 / 6 / 8 | 1512 | 32 |
 | Normal (mixed 1-3 stars, some hints) | 4 / 5 / 6 / 6 / 9 | 1870 | 236 |
 | Skilled (3 stars, hint-free, no undo) | 5 / 5 / 7 / 8 / 11 | 2472 | 312 |
-| Completionist (3 stars, all goals, 7 dailies) | 5 / 6 / 9 / 12 / 13 | 2980 | 820 |
+| Completionist (3 stars, all goals, 7 dailies) | 5 / 6 / 7 / 8 / 11 | 2542 | 382 |
 
 Notes:
 
@@ -126,11 +139,14 @@ Notes:
 - Skilled players progress faster; difficult achievements remain meaningful.
 - A completionist who clears the campaign and optional dailies earns enough to
   obtain the full collection without endless grinding or replay farming.
-- Nothing requires a purchase to solve any campaign or Daily Depot puzzle.
+- Nothing requires a purchase to solve any campaign, Daily Depot or Challenge
+  puzzle.
+- Challenge rewards are optional extras: they speed up cosmetic collection
+  slightly for completionists and never repeat after the first clear.
 
 ## 6. Migration and legacy balances
 
-- Save format **v7** (v0.7.0 adds optional goal data additively). Before writing the migrated save, the old file is copied
+- Save format **v6**. Before writing the migrated save, the old file is copied
   once as `<save>.v5.bak` when coming from v5.
 - Preserved: completed levels, stars, best rotations, credits, lifetime
   credits/spending, achievements, chapter unlocks, owned and equipped
