@@ -1,17 +1,17 @@
-# Parcel Yard - Store Metadata (v0.6.2 draft)
+# Parcel Yard - Store Metadata (v0.6.3 draft)
 
 Prepared listing copy for a future store release.
 
 - **Game name:** Parcel Yard
 - **Developer / publisher display name:** Bytes2 Ltd
 - **Package:** `com.parcelyard.game`
-- **Version:** 0.6.2 (versionCode 13)
+- **Version:** 0.6.3 (versionCode 14)
 - **Category:** Puzzle
 - **Platform:** Android 7.0+ (API 24+), ARM64 (`arm64-v8a`), portrait
 
 > Google Play distribution has separate technical requirements from the direct
 > GitHub APK build. See `PLAY_STORE_DISTRIBUTION.md`; no Google Play submission
-> is part of v0.6.2. The developer name shown on a store listing is configured
+> is part of v0.6.3. The developer name shown on a store listing is configured
 > in the store console and is not changed by the game.
 
 ## Branding and attribution
@@ -35,12 +35,15 @@ collisions, loops or dead ends.
 - 120 hand-built campaign levels across 10 chapters (12 per chapter): Starter
   Depot, The Busy Sorting Yard, Night Shift, Sort and Send, Switchyard, Double
   Dispatch, Precision Depot, Cargo Chaos, Master Dispatcher and the new
-  large-map tenth zone, The Rift Terminal (levels 109-120, 18x14 up to 40x24).
+  compact tenth zone, The Rift Terminal (levels 109-120, 8x8 up to 10x10
+  boards that fit the screen).
 - Locked belts, one-way lanes, automatic sorters, switch gates, real linked
   energy portals and multi-parcel puzzles.
-- Large-map camera controls for The Rift Terminal: drag to pan, pinch or buttons
-  to zoom, Fit Map overview and Reset View, with Godot-native portal, gate,
-  conveyor and particle effects. Startup opens with a cinematic animated
+- Compact screen-fit Rift Terminal boards with real linked energy portals,
+  gates, sorters, one-way lanes, locked belts and multi-parcel puzzles, plus
+  Godot-native portal, gate, conveyor and particle effects. Move counts stay
+  hidden as X during play and are revealed when a map is finished. Startup
+  opens with a cinematic animated
   nighttime parcel terminal: layered artwork, parallax drift, blue/amber local
   lighting, dust/sparks/ambient particles, animated conveyor chevrons and a
   glowing loading bar with genuine threaded progress. The official Bytes2 Ltd

@@ -3,100 +3,86 @@
 Public download and release-notes repository for **Parcel Yard**, the offline
 conveyor-belt logic puzzle by **Bytes2 Ltd**. No ads, no accounts, no tracking.
 
-- **Latest release:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/latest (v0.6.2)
-- **v0.6.2 release page:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.6.2
-- **Direct APK download (v0.6.2):** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.2/ParcelYard-v0.6.2-arm64.apk
-- **Update manifest:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.2/update-manifest.json
-- **Checksums:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.2/SHA256SUMS.txt
-- **Release notes:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.2/RELEASE_NOTES.md
+- **Latest release:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/latest (v0.6.3)
+- **v0.6.3 release page:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/tag/v0.6.3
+- **Direct APK download (v0.6.3):** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.3/ParcelYard-v0.6.3-arm64.apk
+- **Update manifest:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.3/update-manifest.json
+- **Checksums:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.3/SHA256SUMS.txt
+- **Release notes:** https://github.com/Litas-dev/parcel-yard-android-downloads/releases/download/v0.6.3/RELEASE_NOTES.md
 
-## Current release file details (v0.6.2)
+## Current release file details (v0.6.3)
 
 | Field | Value |
 | --- | --- |
-| File | `ParcelYard-v0.6.2-arm64.apk` |
-| Size | 72,164,962 bytes (~68.82 MiB) |
-| Version | `0.6.2` (versionCode 13) |
+| File | `ParcelYard-v0.6.3-arm64.apk` |
+| Size | 72,163,886 bytes (~68.82 MiB) |
+| Version | `0.6.3` (versionCode 14) |
 | Package | `com.parcelyard.game` |
 | Architecture | ARM64 (`arm64-v8a`) |
 | Android | Android 7.0+ (minSdk 24, targetSdk 36) |
-| SHA-256 | `8d2106c254876ee9e260db8b56af648a03f7be66272dc54ab6b7fe86389fcff6` |
+| SHA-256 | `6cf437065e005e821997402cbd5ec21e661b32e08545cf2269fd60c492f21e52` |
 | Signing certificate SHA-256 | `f1442f578edb845fd5876a0768e93df934cec55c35f6f59fc2dd0b34b8a16c17` |
 
-The APK is signed with the same original release certificate as v0.6.1, v0.6.0,
-v0.5.3, v0.5.2, v0.5.1 and earlier releases, so it installs as an in-place
-update. Package `com.parcelyard.game`, versionName `0.6.2`, versionCode `13`,
-ARM64-only ABI, minSdk 24 and targetSdk 36 were verified with `aapt2` and
-`apksigner` (v2 signature valid, zip integrity clean).
+The APK is signed with the same original release certificate as v0.6.2, v0.6.1,
+v0.6.0, v0.5.3, v0.5.2, v0.5.1 and earlier releases, so it installs as an
+in-place update. Package `com.parcelyard.game`, versionName `0.6.3`,
+versionCode `14`, ARM64-only ABI, minSdk 24 and targetSdk 36 were verified with
+`aapt2` and `apksigner` (v2 signature valid, zip integrity clean).
 
 ## Install
 
-1. Download `ParcelYard-v0.6.2-arm64.apk` from the release page.
+1. Download `ParcelYard-v0.6.3-arm64.apk` from the release page.
 2. On Android, allow installation from the browser/file manager when prompted.
-3. Install over v0.6.1, v0.6.0, v0.5.3, v0.5.2 or v0.5.1 to keep saves, Radio
-   preferences and any already installed music pack.
+3. Install over v0.6.2, v0.6.1, v0.6.0, v0.5.3, v0.5.2 or v0.5.1 to keep saves,
+   Radio preferences and any already installed music pack.
 
 ```text
-adb install -r ParcelYard-v0.6.2-arm64.apk
+adb install -r ParcelYard-v0.6.3-arm64.apk
 ```
 
-## Built-in updater (v0.6.2)
+## Built-in updater (v0.6.3)
 
 The app checks `update-manifest.json` / GitHub releases. If a newer versionCode
 exists, it downloads the APK, verifies size/SHA-256/package/signature and
-launches Android PackageInstaller. The v0.6.2 manifest points at `v0.6.2` with
-versionCode 13. Update installation was covered by the automated suite, but was
-not exercised on a physical Android device for v0.6.2.
+launches Android PackageInstaller. The v0.6.3 manifest points at `v0.6.3` with
+versionCode 14. Update installation was covered by the automated suite, but was
+not exercised on a physical Android device for v0.6.3.
 
-## What is new in v0.6.2
+## What is new in v0.6.3
 
-- **Fixed music download stopping in the middle.** The music pack download now
-  uses a streaming `HTTPClient` downloader. There is no total transfer timeout,
-  so the 140.4 MB pack can finish on slow connections.
-- **Real progress saving.** Received bytes are written directly to the `.part`
-  file and flushed during transfer. If no data arrives for 45 seconds, only the
-  current attempt stops; all bytes already received stay saved.
-- **Automatic reconnect and resume.** The downloader reconnects up to 4 times,
-  sending `Range: bytes=<saved>-` and keeping that header through GitHub
-  redirects. `206 Partial Content` resumes from the saved offset; `200` safely
-  replaces the partial file; `416` is handled cleanly.
-- **RETRY DOWNLOAD continues.** After a paused download, the saved partial file
-  is kept and the next retry resumes from the saved bytes instead of starting at
-  0 MB.
-- **Clear paused progress.** `DOWNLOAD PAUSED` shows the saved percentage and MB
-  (for example `74%`, `103.6 MB / 140.4 MB`) and says the download continues
-  from there. Permanent checksum/archive failures remove the partial file and
-  reset progress to 0.
-- All earlier features are unchanged: 60 lofi tracks (music pack v1.1.0),
-  radio-style tuner deck, station presets, TRACKS / SOUND / LIBRARY tabs,
-  background playback and stop on PAUSE / app close / task removal.
+- **Compact Rift Terminal maps.** All 12 Rift Terminal levels (109-120) were
+  rebuilt as smaller maps that fit the screen: 109 8x8, 110 9x8, 111-112 9x9,
+  113 10x9, 114-120 10x10. The camera mode, FIT MAP and RESET VIEW controls are
+  gone for these levels.
+- **All game logic kept.** Every Rift level uses portals (at least one pair per
+  level; two pairs on 111, 112 and 116-120), gates, sorters, one-way lanes and
+  locked belts. Levels 115-120 add multi-parcel routing.
+- **Hidden move counts during play.** The gameplay HUD shows `TARGET X` and
+  `X / X`, `X`, `X` until the map is finished; level tiles show `TARGET X`.
+  Real rotations, target, move limit and best score are revealed only when the
+  parcel is delivered.
+- All earlier features are unchanged: levels 1-108, 120-level campaign, Daily
+  Depot, economy/cosmetics/achievements, 60-track Parcel Yard Radio with
+  background playback, reliable music-pack downloader, updater and saves.
 
-## Verification summary (v0.6.2)
+## Verification summary (v0.6.3)
 
-- Python level tool: 120/120; core 3,568; UI 625 (720x1280) + 625 (720x1599);
-  UX 476; music 500; update 194; startup 216; performance 14/14 - all passed.
-- Performance: 14/14 checks pass; headless Rift frame average measured 6.9 ms
-  against the 25 ms threshold on this shared VM.
-- Live download checks against the published `music-v1.1.0` release:
-  - Fresh download: completed the full 147,254,879-byte zip, passed SHA-256 and
-    archive checks, installed version 1.1.0 with all 60 tracks.
-  - Resume: started from a pre-seeded 31,457,280-byte partial file, used HTTP
-    Range, completed the remaining bytes, passed SHA-256 and installed 60
-    tracks.
-- Local stall check: a test server stopped sending after 300 KB each time. Each
-  aborted attempt kept the received bytes and the next Range retry continued
-  from the saved file (300,000 -> 600,000 -> 900,000 -> 1,200,000 bytes).
-- APK: `aapt2` and `apksigner` checks passed; manifest contains the foreground
-  radio service and permissions.
+- Python level tool: 120/120 valid, 138,152 validator search nodes; core 3,622;
+  UI 693 (720x1280) + 693 (720x1599); UX 478; music 500; update 194; startup
+  216; performance 13/13 - all passed.
+- Performance: 13/13 checks pass; compact 10x10 Rift setup 13.1 ms, headless
+  Rift frame average 6.8 ms against the 25 ms threshold on this shared VM.
+- Layout: the largest 10x10 Rift board and its HUD fit at 360x800, 390x844,
+  412x915, 720x1280 and 720x1599 with no clipping or HUD overlap.
+- APK: `aapt2`, `apksigner` and zip integrity checks passed; embedded
+  `levels.json` matches the regenerated source file.
 - **Not verified on Android hardware:** no device, emulator or ADB was
-  available. Device-only visual, touch, download over real Wi-Fi / mobile data,
-  background audio/foreground service and notification, task-swipe stop, OEM
-  battery, performance, installer and install-over-v0.6.1 checks are listed in
-  `RELEASE_NOTES.md`.
+  available. Device-only visual, touch, performance, audio, background service,
+  installer and install-over-v0.6.2 checks are listed in `RELEASE_NOTES.md`.
 
 ## Documents
 
-- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) - full v0.6.2 changes, verification and
+- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) - full v0.6.3 changes, verification and
   device-test checklist.
 - [`update-manifest.json`](update-manifest.json) - machine-readable latest
   release metadata for the built-in updater.
