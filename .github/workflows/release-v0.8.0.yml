@@ -1,0 +1,57 @@
+name: Publish v0.8.0 release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-v0.8.0.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and stage release assets
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          fetch() {
+            page="$1"
+            out="$2"
+            url=$(curl -fsSL -A "Mozilla/5.0" "$page" | grep -oE 'https://tmpfiles\.org/dl/[^"[:space:]]+' | head -1)
+            test -n "$url"
+            curl -fsSL -A "Mozilla/5.0" "$url" -o "dist/$out"
+          }
+          fetch "https://tmpfiles.org/waAyh75x27KH/parcelyard-v0.8.0-arm64.apk" "ParcelYard-v0.8.0-arm64.apk"
+          fetch "https://tmpfiles.org/w7AihA5E2rUa/readme.md" "README.md"
+          fetch "https://tmpfiles.org/wiA9h65I22LN/release_notes.md" "RELEASE_NOTES.md"
+          fetch "https://tmpfiles.org/wrARh05T2IHg/store_metadata.md" "STORE_METADATA.md"
+          fetch "https://tmpfiles.org/wfAwh3522sd3/update-manifest.json" "update-manifest.json"
+          fetch "https://tmpfiles.org/wYAJh35T2p5N/sha256sums.txt" "SHA256SUMS.txt"
+          fetch "https://tmpfiles.org/wuAyhP5x27WM/economy_audit.md" "ECONOMY_AUDIT.md"
+          echo "e9f6252b53a85c1be67f99e4b02df50d5eaf6107e72cd98fbf69e834723db05b  dist/ParcelYard-v0.8.0-arm64.apk" | sha256sum -c -
+          test "$(stat -c %s dist/ParcelYard-v0.8.0-arm64.apk)" = "72270470"
+          grep -qx "e9f6252b53a85c1be67f99e4b02df50d5eaf6107e72cd98fbf69e834723db05b  ParcelYard-v0.8.0-arm64.apk" dist/SHA256SUMS.txt
+          grep -q '"version": "0.8.0"' dist/update-manifest.json
+          test -s dist/README.md
+          test -s dist/RELEASE_NOTES.md
+          test -s dist/STORE_METADATA.md
+          test -s dist/ECONOMY_AUDIT.md
+          cp dist/README.md README.md
+          cp dist/RELEASE_NOTES.md RELEASE_NOTES.md
+          cp dist/STORE_METADATA.md STORE_METADATA.md
+          cp dist/update-manifest.json update-manifest.json
+          cp dist/SHA256SUMS.txt SHA256SUMS.txt
+          cp dist/ECONOMY_AUDIT.md ECONOMY_AUDIT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md
+          git commit -m "Update docs for v0.8.0"
+          git push
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v0.8.0 --latest --verify-tag=false --title "Parcel Yard v0.8.0" --notes-file dist/RELEASE_NOTES.md dist/ParcelYard-v0.8.0-arm64.apk dist/README.md dist/RELEASE_NOTES.md dist/STORE_METADATA.md dist/update-manifest.json dist/SHA256SUMS.txt dist/ECONOMY_AUDIT.md
