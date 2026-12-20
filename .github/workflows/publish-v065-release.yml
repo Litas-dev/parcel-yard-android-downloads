@@ -1,0 +1,58 @@
+name: Publish v0.6.5 release
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/publish-v065-release.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release assets
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          fetch() {
+            name="$1"; page="$2"
+            curl -fsSL -m 240 "$page" -o /tmp/page.html
+            url=$(grep -oE 'https://tmpfiles.org/dl/[^" ]+' /tmp/page.html | head -1)
+            test -n "$url"
+            curl -fsSL -m 600 "$url" -o "stage/$name"
+            test -s "stage/$name"
+          }
+          fetch ParcelYard-v0.6.5-arm64.apk https://tmpfiles.org/w4AphmwuszLw/parcelyard-v0.6.5-arm64.apk
+          fetch README.md https://tmpfiles.org/wjAshawysedo/readme.md
+          fetch RELEASE_NOTES.md https://tmpfiles.org/wjAShlwKsDod/release_notes.md
+          fetch STORE_METADATA.md https://tmpfiles.org/woA8hCwOsL7v/store_metadata.md
+          fetch update-manifest.json https://tmpfiles.org/w0Alh0w0shXc/update-manifest.json
+          fetch SHA256SUMS.txt https://tmpfiles.org/weAThNwEsqaI/sha256sums.txt
+          fetch ECONOMY_AUDIT.md https://tmpfiles.org/wPAKhGwhs23u/economy_audit.md
+          echo "05655c79dcdd09c726e1ad2a92020add166c72dbc654f4189a27e793efbb8cf4  stage/ParcelYard-v0.6.5-arm64.apk" | sha256sum -c -
+          grep -q '"version": "0.6.5"' stage/update-manifest.json
+          grep -q '"version_code": 16' stage/update-manifest.json
+          grep -q 'ParcelYard-v0.6.5-arm64.apk' stage/SHA256SUMS.txt
+          ls -l stage
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create v0.6.5 --latest --verify-tag=false --title "Parcel Yard v0.6.5" --notes-file stage/RELEASE_NOTES.md \
+            stage/ParcelYard-v0.6.5-arm64.apk stage/README.md stage/RELEASE_NOTES.md stage/STORE_METADATA.md stage/update-manifest.json stage/SHA256SUMS.txt stage/ECONOMY_AUDIT.md
+          gh release view v0.6.5 --json tagName,url,assets
+      - name: Sync root docs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md; do
+            cp "stage/$f" "$f"
+          done
+          git add README.md RELEASE_NOTES.md STORE_METADATA.md update-manifest.json SHA256SUMS.txt ECONOMY_AUDIT.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: sync v0.6.5 release files"
+            git push
+          fi
